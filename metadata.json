@@ -1,0 +1,6 @@
+{
+  "name": "6EME CAFE RESTAURANT Management System",
+  "description": "Multi-restaurant management, POS, kitchen stock, table status, receipts and financial insights for all registered restaurants.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
