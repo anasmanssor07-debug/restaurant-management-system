@@ -2,6 +2,18 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { initializeApp } from 'firebase/app';
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDocs,
+  getDoc,
+  setDoc,
+  deleteDoc,
+  query,
+  where
+} from 'firebase/firestore';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,6 +33,20 @@ app.use('/api', (req, res, next) => {
   });
   next();
 });
+
+// Initialize Central Cloud Database (Firebase Firestore)
+let firestoreDb: any = null;
+try {
+  const firebaseConfigPath = path.join(process.cwd(), 'firebase-applet-config.json');
+  if (fs.existsSync(firebaseConfigPath)) {
+    const firebaseConfig = JSON.parse(fs.readFileSync(firebaseConfigPath, 'utf-8'));
+    const firebaseApp = initializeApp(firebaseConfig);
+    firestoreDb = getFirestore(firebaseApp, firebaseConfig.firestoreDatabaseId);
+    console.log('Central Cloud Database (Firestore) connected in server. Database ID:', firebaseConfig.firestoreDatabaseId);
+  }
+} catch (err) {
+  console.warn('Central Cloud Database initialization notice in server:', err);
+}
 
 // Data storage directory & file
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -162,18 +188,34 @@ function saveDB(data: RestaurantDB) {
   }
 }
 
-// ---------------- API ROUTES ----------------
+// ---------------- CENTRAL FIRESTORE & ACCOUNT HELPERS ----------------
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
+const LEGACY_IDS = new Set([
+  'rest-1',
+  'rest-2',
+  'rest-6eme',
+  'rest-atlas',
+  'rest-bistro',
+  'rest-tagine',
+  '6eme_cafe',
+  'atlas_grill'
+]);
 
-// Get all registered accounts
-app.get('/api/accounts', (req, res) => {
-  const db = loadDB();
-  res.json({ accounts: db.accounts });
-});
+function isLegacyAccount(acc: any): boolean {
+  if (!acc) return true;
+  const id = (acc.id || '').toLowerCase().trim();
+  const u = (acc.username || '').toLowerCase().trim();
+  const name = (acc.restaurantName || '').toLowerCase().trim();
+  return (
+    LEGACY_IDS.has(id) ||
+    LEGACY_IDS.has(u) ||
+    name.includes('6ème café') ||
+    name.includes('6eme cafe') ||
+    name.includes('atlas grill') ||
+    name.includes("bistro de l'océan") ||
+    name.includes("bistro de l'ocean")
+  );
+}
 
 function normalizeStr(str: string): string {
   if (!str || typeof str !== 'string') return '';
@@ -185,11 +227,166 @@ function normalizeStr(str: string): string {
     .replace(/\s+/g, ' ');
 }
 
-// Register new restaurant account
-app.post('/api/accounts/register', (req, res) => {
+function verifyAdminPin(req: express.Request): boolean {
+  const pinHeader = (req.headers['x-admin-pin'] as string) || '';
+  const pinBody = req.body?.adminPin || '';
+  const pin = (pinHeader || pinBody).trim();
+  return pin === '121107' || pin === '8426';
+}
+
+async function getCentralAccounts(): Promise<any[]> {
+  const db = loadDB();
+  if (firestoreDb) {
+    try {
+      const snap = await getDocs(collection(firestoreDb, 'establishments'));
+      const cloudList: any[] = [];
+      snap.forEach(d => {
+        const data = d.data();
+        const candId = data.id || d.id;
+        if (!isLegacyAccount({ ...data, id: candId })) {
+          cloudList.push({
+            ...data,
+            id: candId,
+            status: data.status || 'pending',
+            submittedAt: data.submittedAt || data.createdAt || new Date().toISOString(),
+            createdAt: data.createdAt || new Date().toISOString()
+          });
+        }
+      });
+
+      const map = new Map<string, any>();
+      for (const item of cloudList) {
+        if (item.id) map.set(item.id, item);
+      }
+      for (const item of db.accounts) {
+        if (item.id && !map.has(item.id) && !isLegacyAccount(item)) {
+          map.set(item.id, item);
+        }
+      }
+
+      const combined = Array.from(map.values()).sort((a, b) => {
+        const timeA = new Date(a.submittedAt || a.createdAt || 0).getTime();
+        const timeB = new Date(b.submittedAt || b.createdAt || 0).getTime();
+        return timeB - timeA;
+      });
+
+      db.accounts = combined;
+      saveDB(db);
+      return combined;
+    } catch (e) {
+      console.warn('Firestore fetch in server notice:', e);
+    }
+  }
+  return db.accounts.filter(a => !isLegacyAccount(a));
+}
+
+async function saveAccountToCentral(account: any): Promise<void> {
+  const db = loadDB();
+  const idx = db.accounts.findIndex(a => a.id === account.id);
+  if (idx >= 0) {
+    db.accounts[idx] = { ...db.accounts[idx], ...account };
+  } else {
+    db.accounts.unshift(account);
+  }
+  saveDB(db);
+
+  if (firestoreDb) {
+    try {
+      const docRef = doc(firestoreDb, 'establishments', account.id);
+      await setDoc(docRef, { ...account, updatedAt: new Date().toISOString() }, { merge: true });
+    } catch (e) {
+      console.warn('Firestore save in server notice:', e);
+    }
+  }
+}
+
+async function updateAccountStatusInCentral(restaurantId: string, status: string, extra: Record<string, any> = {}): Promise<any | null> {
+  const db = loadDB();
+  const now = new Date().toISOString();
+  let found = db.accounts.find(a => a.id === restaurantId || a.username === restaurantId);
+  if (found) {
+    found.status = status;
+    Object.assign(found, extra, { updatedAt: now });
+    saveDB(db);
+  }
+
+  if (firestoreDb) {
+    try {
+      const docRef = doc(firestoreDb, 'establishments', restaurantId);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        await setDoc(docRef, { ...data, status, ...extra, updatedAt: now }, { merge: true });
+        if (!found) {
+          found = { ...data, id: docSnap.id, status, ...extra, updatedAt: now };
+          db.accounts.unshift(found);
+          saveDB(db);
+        }
+      } else {
+        const q1 = query(collection(firestoreDb, 'establishments'), where('username', '==', restaurantId));
+        const snap1 = await getDocs(q1);
+        for (const d of snap1.docs) {
+          await setDoc(d.ref, { status, ...extra, updatedAt: now }, { merge: true });
+          if (!found) {
+            found = { ...d.data(), id: d.id, status, ...extra, updatedAt: now };
+            db.accounts.unshift(found);
+            saveDB(db);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Firestore update status notice in server:', e);
+    }
+  }
+
+  return found || null;
+}
+
+async function deleteAccountFromCentral(restaurantId: string): Promise<boolean> {
+  const db = loadDB();
+  const idx = db.accounts.findIndex(a => a.id === restaurantId || a.username === restaurantId);
+  if (idx >= 0) {
+    const [del] = db.accounts.splice(idx, 1);
+    if (del?.username && db.restaurantData[del.username]) {
+      delete db.restaurantData[del.username];
+    }
+    saveDB(db);
+  }
+
+  if (firestoreDb) {
+    try {
+      const docRef = doc(firestoreDb, 'establishments', restaurantId);
+      await deleteDoc(docRef);
+      const q = query(collection(firestoreDb, 'establishments'), where('username', '==', restaurantId));
+      const snap = await getDocs(q);
+      for (const d of snap.docs) {
+        await deleteDoc(d.ref);
+      }
+    } catch (e) {
+      console.warn('Firestore delete notice in server:', e);
+    }
+  }
+
+  return true;
+}
+
+// ---------------- API ROUTES ----------------
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Get all registered accounts directly from central database
+app.get('/api/accounts', async (req, res) => {
+  const accounts = await getCentralAccounts();
+  res.json({ accounts });
+});
+
+// Register new restaurant account into Central Database
+app.post('/api/accounts/register', async (req, res) => {
   const accountData = req.body;
   const cleanName = (accountData.restaurantName || '').trim();
-  const baseUsername = (accountData.username || cleanName).trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || 'rest';
   const cleanPin = (accountData.passwordPin || '').trim();
 
   if (!cleanName) {
@@ -199,15 +396,14 @@ app.post('/api/accounts/register', (req, res) => {
     return res.status(400).json({ error: "Le mot de passe / code PIN doit contenir au moins 4 caractères." });
   }
 
-  const db = loadDB();
-
-  // Check restaurant name collision (case-insensitive & normalized)
   const normNewName = normalizeStr(cleanName);
   if (!normNewName) {
     return res.status(400).json({ error: "Veuillez indiquer le nom de votre établissement." });
   }
 
-  const exists = db.accounts.some(acc => {
+  // Central collision check across all devices
+  const allAccounts = await getCentralAccounts();
+  const exists = allAccounts.some(acc => {
     if (!acc || acc.status === 'rejected') return false;
     const existingName = normalizeStr(acc.restaurantName);
     return existingName.length > 0 && existingName === normNewName;
@@ -219,9 +415,10 @@ app.post('/api/accounts/register', (req, res) => {
     });
   }
 
-  // Ensure username uniqueness
+  // Ensure unique username
+  const baseUsername = (accountData.username || cleanName).trim().toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || 'rest';
   let cleanUsername = accountData.username || baseUsername;
-  if (db.accounts.some(acc => (acc.username || '').toLowerCase() === cleanUsername.toLowerCase())) {
+  if (allAccounts.some(acc => (acc.username || '').toLowerCase() === cleanUsername.toLowerCase())) {
     cleanUsername = `${cleanUsername}_${Date.now().toString().slice(-4)}`;
   }
 
@@ -233,10 +430,14 @@ app.post('/api/accounts/register', (req, res) => {
     .substring(0, 2)
     .toUpperCase() || 'R';
 
+  const uniqueId = accountData.id || `rest-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+  const nowIso = new Date().toISOString();
+
+  // Security: FORCE status to 'pending' (ordinary user cannot self-approve or elevate to admin)
   const newAccount = {
     ...accountData,
-    id: accountData.id || `rest-${Date.now()}`,
-    username: cleanUsername || `rest_${Date.now()}`,
+    id: uniqueId,
+    username: cleanUsername,
     passwordPin: cleanPin,
     restaurantName: cleanName,
     initials: accountData.initials || initials,
@@ -249,34 +450,39 @@ app.post('/api/accounts/register', (req, res) => {
     brandColor: accountData.brandColor || 'yellow',
     ordersStockPin: accountData.ordersStockPin || '1212',
     reportsPin: accountData.reportsPin || '4321',
-    status: accountData.status || 'pending', // Demande en attente de validation par le Super Admin
-    submittedAt: new Date().toISOString(),
-    createdAt: new Date().toISOString()
+    status: 'pending', // Strict PENDING status
+    submittedAt: nowIso,
+    createdAt: nowIso
   };
 
-  db.accounts.unshift(newAccount);
+  await saveAccountToCentral(newAccount);
 
-  // Initialize new account with default tables and inventory on server
-  db.restaurantData[newAccount.username.toLowerCase()] = generateDefaultRestaurantData(newAccount.restaurantName);
+  const db = loadDB();
+  if (!db.restaurantData[newAccount.username.toLowerCase()]) {
+    db.restaurantData[newAccount.username.toLowerCase()] = generateDefaultRestaurantData(newAccount.restaurantName);
+    saveDB(db);
+  }
 
-  saveDB(db);
+  const updatedAccounts = await getCentralAccounts();
 
   res.json({
     success: true,
-    message: newAccount.status === 'pending'
-      ? `Votre demande de création d'établissement pour "${newAccount.restaurantName}" a été transmise avec succès ! Elle est visible dans l'Espace Admin.`
-      : `L'établissement "${newAccount.restaurantName}" a été créé et activé avec succès !`,
+    pending: true,
+    message: `Votre demande de création d'établissement pour "${newAccount.restaurantName}" a été enregistrée avec succès dans la base de données centrale ! Elle est visible en direct dans l'Espace Admin.`,
     account: newAccount,
-    accounts: db.accounts,
+    accounts: updatedAccounts,
     data: db.restaurantData[newAccount.username.toLowerCase()]
   });
 });
 
 // Super Admin: Create direct pre-approved restaurant
-app.post('/api/admin/create-restaurant', (req, res) => {
+app.post('/api/admin/create-restaurant', async (req, res) => {
+  if (!verifyAdminPin(req)) {
+    return res.status(403).json({ error: "Accès refusé : code PIN administrateur requis." });
+  }
+
   const accountData = req.body;
   const cleanName = (accountData.restaurantName || '').trim();
-  const cleanUsername = (accountData.username || cleanName).trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
   const cleanPin = (accountData.passwordPin || '').trim();
 
   if (!cleanName) {
@@ -286,13 +492,9 @@ app.post('/api/admin/create-restaurant', (req, res) => {
     return res.status(400).json({ error: "Le mot de passe / code PIN doit contenir au moins 4 caractères." });
   }
 
-  const db = loadDB();
   const normNewName = normalizeStr(cleanName);
-  if (!normNewName) {
-    return res.status(400).json({ error: "Veuillez indiquer le nom de votre établissement." });
-  }
-
-  const exists = db.accounts.some(acc => {
+  const allAccounts = await getCentralAccounts();
+  const exists = allAccounts.some(acc => {
     if (!acc || acc.status === 'rejected') return false;
     const existingName = normalizeStr(acc.restaurantName);
     return existingName.length > 0 && existingName === normNewName;
@@ -304,8 +506,9 @@ app.post('/api/admin/create-restaurant', (req, res) => {
     });
   }
 
+  const cleanUsername = (accountData.username || cleanName).trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
   let finalUsername = cleanUsername;
-  if (db.accounts.some(acc => (acc.username || '').toLowerCase() === finalUsername.toLowerCase())) {
+  if (allAccounts.some(acc => (acc.username || '').toLowerCase() === finalUsername.toLowerCase())) {
     finalUsername = `${finalUsername}_${Date.now().toString().slice(-4)}`;
   }
 
@@ -317,9 +520,12 @@ app.post('/api/admin/create-restaurant', (req, res) => {
     .substring(0, 2)
     .toUpperCase() || 'R';
 
+  const uniqueId = accountData.id || `rest-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+  const nowIso = new Date().toISOString();
+
   const newAccount = {
     ...accountData,
-    id: `rest-${Date.now()}`,
+    id: uniqueId,
     username: finalUsername || `rest_${Date.now()}`,
     passwordPin: cleanPin,
     restaurantName: cleanName,
@@ -333,112 +539,140 @@ app.post('/api/admin/create-restaurant', (req, res) => {
     brandColor: accountData.brandColor || 'yellow',
     ordersStockPin: accountData.ordersStockPin || '1212',
     reportsPin: accountData.reportsPin || '4321',
-    status: accountData.status || 'approved',
-    submittedAt: new Date().toISOString(),
-    createdAt: new Date().toISOString()
+    status: 'approved',
+    submittedAt: nowIso,
+    approvedAt: nowIso,
+    createdAt: nowIso
   };
 
-  db.accounts.unshift(newAccount);
+  await saveAccountToCentral(newAccount);
+
+  const db = loadDB();
   db.restaurantData[newAccount.username.toLowerCase()] = generateDefaultRestaurantData(newAccount.restaurantName);
   saveDB(db);
+
+  const updatedAccounts = await getCentralAccounts();
 
   res.json({
     success: true,
     message: `L'établissement "${newAccount.restaurantName}" a été ajouté avec succès.`,
     account: newAccount,
-    accounts: db.accounts,
+    accounts: updatedAccounts,
     data: db.restaurantData[newAccount.username.toLowerCase()]
   });
 });
 
-// Super Admin: Approve restaurant
-app.post('/api/admin/approve-restaurant', (req, res) => {
+// Super Admin: Approve restaurant (Central Database)
+app.post('/api/admin/approve-restaurant', async (req, res) => {
+  if (!verifyAdminPin(req)) {
+    return res.status(403).json({ error: "Accès refusé : code PIN administrateur requis." });
+  }
+
   const { restaurantId, account } = req.body;
-  const db = loadDB();
-  let acc = db.accounts.find(a => a.id === restaurantId || a.username === restaurantId);
+  const nowIso = new Date().toISOString();
 
-  if (!acc && account) {
-    acc = {
+  let updatedAcc = await updateAccountStatusInCentral(restaurantId, 'approved', {
+    approvedAt: nowIso,
+    rejectionReason: null
+  });
+
+  if (!updatedAcc && account) {
+    updatedAcc = {
       ...account,
-      id: account.id || restaurantId || `rest-${Date.now()}`,
-      username: (account.username || restaurantId).toLowerCase(),
+      id: account.id || restaurantId,
       status: 'approved',
-      approvedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      approvedAt: nowIso,
+      updatedAt: nowIso
     };
-    db.accounts.unshift(acc);
-  } else if (!acc) {
-    return res.status(404).json({ error: "Établissement introuvable." });
+    delete updatedAcc.rejectionReason;
+    await saveAccountToCentral(updatedAcc);
   }
 
-  acc.status = 'approved';
-  acc.approvedAt = new Date().toISOString();
-  delete acc.rejectionReason;
+  if (!updatedAcc) {
+    return res.status(404).json({ error: "Établissement introuvable dans la base centrale." });
+  }
 
-  const uKey = acc.username.toLowerCase();
+  const db = loadDB();
+  const uKey = (updatedAcc.username || restaurantId).toLowerCase();
   if (!db.restaurantData[uKey]) {
-    db.restaurantData[uKey] = generateDefaultRestaurantData(acc.restaurantName);
+    db.restaurantData[uKey] = generateDefaultRestaurantData(updatedAcc.restaurantName);
+    saveDB(db);
   }
 
-  saveDB(db);
+  const allAccounts = await getCentralAccounts();
 
   res.json({
     success: true,
-    message: `La demande pour "${acc.restaurantName}" a été validée et activée avec succès !`,
-    account: acc,
-    accounts: db.accounts,
+    message: `La demande pour "${updatedAcc.restaurantName}" a été validée et activée avec succès !`,
+    account: updatedAcc,
+    accounts: allAccounts,
     data: db.restaurantData[uKey]
   });
 });
 
-// Super Admin: Reject restaurant
-app.post('/api/admin/reject-restaurant', (req, res) => {
-  const { restaurantId, reason } = req.body;
-  const db = loadDB();
-  const acc = db.accounts.find(a => a.id === restaurantId || a.username === restaurantId);
+// Super Admin: Reject restaurant (Central Database)
+app.post('/api/admin/reject-restaurant', async (req, res) => {
+  if (!verifyAdminPin(req)) {
+    return res.status(403).json({ error: "Accès refusé : code PIN administrateur requis." });
+  }
 
-  if (!acc) {
+  const { restaurantId, reason } = req.body;
+  const nowIso = new Date().toISOString();
+  const cleanReason = (reason || "Non conforme aux critères de l'application.").trim();
+
+  const updatedAcc = await updateAccountStatusInCentral(restaurantId, 'rejected', {
+    rejectedAt: nowIso,
+    rejectionReason: cleanReason
+  });
+
+  if (!updatedAcc) {
     return res.status(404).json({ error: "Établissement introuvable." });
   }
 
-  acc.status = 'rejected';
-  acc.rejectionReason = (reason || "Non conforme aux critères de l'application.").trim();
-  acc.rejectedAt = new Date().toISOString();
-  saveDB(db);
+  const allAccounts = await getCentralAccounts();
 
   res.json({
     success: true,
-    message: `La demande pour "${acc.restaurantName}" a été refusée.`,
-    account: acc,
-    accounts: db.accounts
+    message: `La demande pour "${updatedAcc.restaurantName}" a été refusée.`,
+    account: updatedAcc,
+    accounts: allAccounts
   });
 });
 
-// Super Admin: Delete restaurant
-app.post('/api/admin/delete-restaurant', (req, res) => {
+// Super Admin: Delete restaurant (Central Database)
+app.post('/api/admin/delete-restaurant', async (req, res) => {
+  if (!verifyAdminPin(req)) {
+    return res.status(403).json({ error: "Accès refusé : code PIN administrateur requis." });
+  }
+
   const { restaurantId } = req.body;
-  const db = loadDB();
-  const idx = db.accounts.findIndex(a => a.id === restaurantId || a.username === restaurantId);
-
-  if (idx === -1) {
-    return res.status(404).json({ error: "Établissement introuvable." });
-  }
-
-  const [deletedAcc] = db.accounts.splice(idx, 1);
-  if (deletedAcc && deletedAcc.username && db.restaurantData[deletedAcc.username]) {
-    delete db.restaurantData[deletedAcc.username];
-  }
-  saveDB(db);
+  await deleteAccountFromCentral(restaurantId);
+  const allAccounts = await getCentralAccounts();
 
   res.json({
     success: true,
-    message: `L'établissement "${deletedAcc.restaurantName}" a été supprimé.`,
-    accounts: db.accounts
+    message: "L'établissement a été supprimé de la base centrale.",
+    accounts: allAccounts
   });
 });
 
 // Super Admin: Reset all establishments completely
-app.post('/api/admin/reset-all-establishments', (req, res) => {
+app.post('/api/admin/reset-all-establishments', async (req, res) => {
+  if (!verifyAdminPin(req)) {
+    return res.status(403).json({ error: "Accès refusé : code PIN administrateur requis." });
+  }
+
+  if (firestoreDb) {
+    try {
+      const snap = await getDocs(collection(firestoreDb, 'establishments'));
+      for (const d of snap.docs) {
+        await deleteDoc(d.ref);
+      }
+    } catch (e) {
+      console.warn('Firestore reset notice in server:', e);
+    }
+  }
+
   const db: RestaurantDB = {
     accounts: [],
     restaurantData: {}
@@ -447,13 +681,13 @@ app.post('/api/admin/reset-all-establishments', (req, res) => {
 
   res.json({
     success: true,
-    message: "Tous les établissements ont été réinitialisés.",
+    message: "Tous les établissements ont été réinitialisés dans la base centrale.",
     accounts: []
   });
 });
 
-// Login restaurant account
-app.post('/api/accounts/login', (req, res) => {
+// Login restaurant account - Enforces central status (Approved only, rejects Pending & Rejected)
+app.post('/api/accounts/login', async (req, res) => {
   const { usernameOrEmail, passwordPin } = req.body;
   const rawInput = (usernameOrEmail || '').trim();
   const cleanInput = rawInput.toLowerCase();
@@ -465,8 +699,8 @@ app.post('/api/accounts/login', (req, res) => {
     return res.status(400).json({ error: "Veuillez renseigner le nom de votre établissement ou email." });
   }
 
-  const db = loadDB();
-  const matched = db.accounts.find(acc => {
+  const allAccounts = await getCentralAccounts();
+  const matched = allAccounts.find(acc => {
     const rName = (acc.restaurantName || '').toLowerCase();
     const uName = (acc.username || '').toLowerCase();
     const email = (acc.email || '').toLowerCase();
@@ -497,7 +731,21 @@ app.post('/api/accounts/login', (req, res) => {
     });
   }
 
+  // Security Check: Status enforcement
+  if (matched.status === 'pending') {
+    return res.status(403).json({
+      error: `Votre demande de création d'établissement pour "${matched.restaurantName}" est actuellement en attente d'approbation par le propriétaire de l'application. Veuillez patienter.`
+    });
+  }
+
+  if (matched.status === 'rejected') {
+    return res.status(403).json({
+      error: `La demande de création pour "${matched.restaurantName}" a été refusée par l'administrateur.${matched.rejectionReason ? ` Motif : ${matched.rejectionReason}` : ''}`
+    });
+  }
+
   // Fetch restaurant scoped data
+  const db = loadDB();
   const restaurantData = db.restaurantData[matched.username.toLowerCase()] || null;
 
   res.json({
@@ -508,40 +756,41 @@ app.post('/api/accounts/login', (req, res) => {
 });
 
 // Update restaurant account information (PINs, Name, Currency, etc.)
-app.post('/api/accounts/update-info', (req, res) => {
+app.post('/api/accounts/update-info', async (req, res) => {
   const { username, restaurantName, address, phone, currency, tagline, receiptFooter, ordersStockPin, ordersPin, stockPin, reportsPin, brandColor } = req.body;
   const cleanUser = (username || '').trim().toLowerCase();
 
-  const db = loadDB();
-  const accIndex = db.accounts.findIndex(a => a.username.toLowerCase() === cleanUser || normalizeStr(a.username) === normalizeStr(cleanUser));
+  const allAccounts = await getCentralAccounts();
+  const matched = allAccounts.find(a => (a.username || '').toLowerCase() === cleanUser || normalizeStr(a.username) === normalizeStr(cleanUser));
 
-  if (accIndex === -1) {
+  if (!matched) {
     return res.status(404).json({ error: "Établissement non trouvé." });
   }
 
-  if (restaurantName) db.accounts[accIndex].restaurantName = restaurantName.trim();
-  if (address !== undefined) db.accounts[accIndex].address = address;
-  if (phone !== undefined) db.accounts[accIndex].phone = phone;
-  if (currency !== undefined) db.accounts[accIndex].currency = currency;
-  if (tagline !== undefined) db.accounts[accIndex].tagline = tagline;
-  if (receiptFooter !== undefined) db.accounts[accIndex].receiptFooter = receiptFooter;
-  if (ordersStockPin) db.accounts[accIndex].ordersStockPin = ordersStockPin.trim();
-  if (ordersPin) db.accounts[accIndex].ordersPin = ordersPin.trim();
-  if (stockPin) db.accounts[accIndex].stockPin = stockPin.trim();
-  if (reportsPin) db.accounts[accIndex].reportsPin = reportsPin.trim();
-  if (brandColor) db.accounts[accIndex].brandColor = brandColor;
+  if (restaurantName) matched.restaurantName = restaurantName.trim();
+  if (address !== undefined) matched.address = address;
+  if (phone !== undefined) matched.phone = phone;
+  if (currency !== undefined) matched.currency = currency;
+  if (tagline !== undefined) matched.tagline = tagline;
+  if (receiptFooter !== undefined) matched.receiptFooter = receiptFooter;
+  if (ordersStockPin) matched.ordersStockPin = ordersStockPin.trim();
+  if (ordersPin) matched.ordersPin = ordersPin.trim();
+  if (stockPin) matched.stockPin = stockPin.trim();
+  if (reportsPin) matched.reportsPin = reportsPin.trim();
+  if (brandColor) matched.brandColor = brandColor;
 
-  saveDB(db);
+  await saveAccountToCentral(matched);
+  const updatedAccounts = await getCentralAccounts();
 
   res.json({
     success: true,
-    account: db.accounts[accIndex],
-    accounts: db.accounts
+    account: matched,
+    accounts: updatedAccounts
   });
 });
 
 // Reset password
-app.post('/api/accounts/reset-password', (req, res) => {
+app.post('/api/accounts/reset-password', async (req, res) => {
   const { contactOrUsername, newPasswordPin } = req.body;
   const cleanInput = (contactOrUsername || '').trim().toLowerCase();
   const cleanDigits = (contactOrUsername || '').replace(/\D/g, '');
@@ -554,8 +803,8 @@ app.post('/api/accounts/reset-password', (req, res) => {
     return res.status(400).json({ error: "Le nouveau mot de passe / code PIN doit contenir au moins 4 caractères." });
   }
 
-  const db = loadDB();
-  const matchedIndex = db.accounts.findIndex(acc => {
+  const allAccounts = await getCentralAccounts();
+  const matched = allAccounts.find(acc => {
     const rName = (acc.restaurantName || '').toLowerCase();
     const uName = (acc.username || '').toLowerCase();
     const email = (acc.email || '').toLowerCase();
@@ -564,18 +813,18 @@ app.post('/api/accounts/reset-password', (req, res) => {
     return rName === cleanInput || uName === cleanInput || email === cleanInput || phoneMatch;
   });
 
-  if (matchedIndex === -1) {
+  if (!matched) {
     return res.status(404).json({
       error: "Aucun établissement trouvé avec ces informations."
     });
   }
 
-  db.accounts[matchedIndex].passwordPin = cleanPin;
-  saveDB(db);
+  matched.passwordPin = cleanPin;
+  await saveAccountToCentral(matched);
 
   res.json({
     success: true,
-    account: db.accounts[matchedIndex]
+    account: matched
   });
 });
 

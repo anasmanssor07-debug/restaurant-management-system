@@ -345,7 +345,7 @@ function isLegacyAccount(acc: Partial<RestaurantAccount> | null | undefined): bo
   );
 }
 
-// Strictly cleans legacy items and deduplicates so no two items share the same id or username
+// Strictly cleans legacy items and deduplicates so accounts are uniquely keyed by document id
 function cleanLegacyAccounts(list: RestaurantAccount[]): RestaurantAccount[] {
   if (!Array.isArray(list)) return [];
   const mapByCanonicalKey = new Map<string, RestaurantAccount>();
@@ -353,10 +353,8 @@ function cleanLegacyAccounts(list: RestaurantAccount[]): RestaurantAccount[] {
   for (const item of list) {
     if (!item || isLegacyAccount(item)) continue;
     const cleanId = (item.id || '').trim();
-    const cleanUsername = (item.username || '').trim().toLowerCase();
-    const cleanName = (item.restaurantName || '').trim().toLowerCase();
-    const key = cleanUsername || cleanName || cleanId;
-    if (!key) continue;
+    if (!cleanId) continue;
+    const key = cleanId;
 
     if (mapByCanonicalKey.has(key)) {
       const existing = mapByCanonicalKey.get(key)!;
@@ -367,22 +365,30 @@ function cleanLegacyAccounts(list: RestaurantAccount[]): RestaurantAccount[] {
       mapByCanonicalKey.set(key, {
         ...existing,
         ...item,
-        id: existing.id || item.id || cleanId,
-        username: cleanUsername || existing.username,
-        restaurantName: item.restaurantName || existing.restaurantName,
+        id: cleanId,
+        username: (item.username || existing.username || cleanId).trim().toLowerCase(),
+        restaurantName: (item.restaurantName || existing.restaurantName || '').trim(),
         status: finalStatus,
+        submittedAt: item.submittedAt || existing.submittedAt || item.createdAt || existing.createdAt,
+        createdAt: item.createdAt || existing.createdAt || new Date().toISOString(),
         approvedAt: isApproved ? (item.approvedAt || existing.approvedAt || new Date().toISOString()) : undefined,
         rejectionReason: finalStatus === 'approved' ? undefined : (item.rejectionReason || existing.rejectionReason)
       });
     } else {
-      mapByCanonicalKey.set(key, { ...item, id: cleanId || `rest-${Date.now()}` });
+      mapByCanonicalKey.set(key, {
+        ...item,
+        id: cleanId,
+        status: item.status || 'pending',
+        submittedAt: item.submittedAt || item.createdAt || new Date().toISOString(),
+        createdAt: item.createdAt || new Date().toISOString()
+      });
     }
   }
 
   const unique = Array.from(mapByCanonicalKey.values());
   unique.sort((a, b) => {
-    const timeA = new Date(a.createdAt || a.submittedAt || 0).getTime();
-    const timeB = new Date(b.createdAt || b.submittedAt || 0).getTime();
+    const timeA = new Date(a.submittedAt || a.createdAt || 0).getTime();
+    const timeB = new Date(b.submittedAt || b.createdAt || 0).getTime();
     return timeB - timeA;
   });
 
@@ -1539,9 +1545,10 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       const res = await fetch('/api/admin/approve-restaurant', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': '121107' },
         body: JSON.stringify({
           restaurantId,
+          adminPin: '121107',
           account: targetAccount ? { ...targetAccount, status: 'approved' } : undefined
         })
       });
@@ -1578,8 +1585,8 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       const res = await fetch('/api/admin/reject-restaurant', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ restaurantId, reason })
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': '121107' },
+        body: JSON.stringify({ restaurantId, reason, adminPin: '121107' })
       });
       const data = await res.json();
       if (data && data.accounts) {
@@ -1617,8 +1624,8 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       const res = await fetch('/api/admin/delete-restaurant', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ restaurantId })
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': '121107' },
+        body: JSON.stringify({ restaurantId, adminPin: '121107' })
       });
       const data = await res.json();
       if (data && Array.isArray(data.accounts)) {
@@ -1641,7 +1648,8 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       // 2. Server API: wipe database
       await fetch('/api/admin/reset-all-establishments', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': '121107' },
+        body: JSON.stringify({ adminPin: '121107' })
       });
 
       // 3. Clear local state and localStorage

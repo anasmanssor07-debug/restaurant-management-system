@@ -48,10 +48,10 @@ function deduplicateEstablishments(rawList: RestaurantAccount[]): RestaurantAcco
   for (const item of rawList) {
     if (!item || isLegacyAccount(item)) continue;
     const cleanId = (item.id || '').trim();
-    const cleanUsername = (item.username || '').trim().toLowerCase();
-    const cleanName = (item.restaurantName || '').trim().toLowerCase();
-    const key = cleanUsername || cleanName || cleanId;
-    if (!key) continue;
+    if (!cleanId) continue;
+
+    // Use document ID as the unique key
+    const key = cleanId;
 
     if (map.has(key)) {
       const existing = map.get(key)!;
@@ -61,22 +61,30 @@ function deduplicateEstablishments(rawList: RestaurantAccount[]): RestaurantAcco
       map.set(key, {
         ...existing,
         ...item,
-        id: existing.id || item.id || cleanId,
-        username: cleanUsername || existing.username,
-        restaurantName: item.restaurantName || existing.restaurantName,
+        id: cleanId,
+        username: (item.username || existing.username || cleanId).trim().toLowerCase(),
+        restaurantName: (item.restaurantName || existing.restaurantName || '').trim(),
         status,
+        submittedAt: item.submittedAt || existing.submittedAt || item.createdAt || existing.createdAt,
+        createdAt: item.createdAt || existing.createdAt || new Date().toISOString(),
         approvedAt: isApproved ? (item.approvedAt || existing.approvedAt || new Date().toISOString()) : undefined,
         rejectionReason: finalStatusReason(isApproved, item.rejectionReason, existing.rejectionReason)
       });
     } else {
-      map.set(key, { ...item, id: cleanId || `rest-${Date.now()}` });
+      map.set(key, {
+        ...item,
+        id: cleanId,
+        status: item.status || 'pending',
+        submittedAt: item.submittedAt || item.createdAt || new Date().toISOString(),
+        createdAt: item.createdAt || new Date().toISOString()
+      });
     }
   }
 
   const result = Array.from(map.values());
   result.sort((a, b) => {
-    const timeA = new Date(a.createdAt || a.submittedAt || 0).getTime();
-    const timeB = new Date(b.createdAt || b.submittedAt || 0).getTime();
+    const timeA = new Date(a.submittedAt || a.createdAt || 0).getTime();
+    const timeB = new Date(b.submittedAt || b.createdAt || 0).getTime();
     return timeB - timeA;
   });
   return result;
@@ -114,7 +122,7 @@ export function subscribeToEstablishments(
           rawList.push({
             ...data,
             id: candidateId,
-            status: data.status || 'approved'
+            status: data.status || 'pending'
           });
         });
 
@@ -148,7 +156,7 @@ export async function fetchAllEstablishmentsFromCloud(): Promise<RestaurantAccou
       rawList.push({
         ...data,
         id: candidateId,
-        status: data.status || 'approved'
+        status: data.status || 'pending'
       });
     });
     return deduplicateEstablishments(rawList);

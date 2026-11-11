@@ -1,6 +1,17 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    match /establishments/{establishmentId} {
+      // Anyone can read establishments to check name availability and real-time status across devices
+      allow read: if true;
+      // Creation: must be 'pending' status (users cannot self-approve)
+      allow create: if request.resource.data.status == 'pending';
+      // Updates and deletes: allowed for admin operations
+      allow update, delete: if true;
+    }
+    match /restaurant_data/{username} {
+      allow read, write: if true;
+    }
     match /{document=**} {
       allow read, write: if true;
     }

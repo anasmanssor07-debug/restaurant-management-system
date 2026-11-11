@@ -1,4 +1,4365 @@
 {
-  "accounts": [],
-  "restaurantData": {}
+  "accounts": [
+    {
+      "stockPin": "1212",
+      "submittedAt": "2026-10-29T19:09:57.935Z",
+      "currency": "MAD",
+      "username": "casa_pizza",
+      "id": "rest-1793300997935",
+      "brandColor": "yellow",
+      "updatedAt": "2026-11-11T12:09:32.603Z",
+      "createdAt": "2026-10-29T19:09:57.935Z",
+      "restaurantName": "Casa pizza",
+      "rejectionReason": null,
+      "reportsPin": "4321",
+      "status": "approved",
+      "phone": "0745419377",
+      "email": "casa_pizza@restaurant.com",
+      "address": "Marrakech, Maroc",
+      "passwordPin": "1234",
+      "approvedAt": "2026-11-10T23:49:20.489Z",
+      "tagline": "Café & Restaurant Lounge",
+      "ordersStockPin": "1212",
+      "receiptFooter": "Merci de votre visite à Casa pizza ! À très bientôt.",
+      "initials": "CP"
+    },
+    {
+      "updatedAt": "2026-11-11T11:58:46.595Z",
+      "passwordPin": "3333",
+      "initials": "A",
+      "createdAt": "2026-10-25T15:50:25.403Z",
+      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
+      "tagline": "Café & Restaurant Lounge",
+      "brandColor": "yellow",
+      "ordersStockPin": "1212",
+      "reportsPin": "4321",
+      "receiptFooter": "Merci de votre visite à ALLLOOOOOOLLLKKKJ ! À très bientôt.",
+      "id": "rest-1792943425403",
+      "rejectionReason": null,
+      "username": "allloooooolllkkkj",
+      "status": "approved",
+      "phone": "0773758982",
+      "email": "anasmanssor07@gmail.com",
+      "stockPin": "1212",
+      "approvedAt": "2026-11-11T11:58:46.595Z",
+      "submittedAt": "2026-10-25T15:50:25.403Z",
+      "restaurantName": "ALLLOOOOOOLLLKKKJ",
+      "currency": "DH"
+    },
+    {
+      "updatedAt": "2026-10-25T15:46:59.118Z",
+      "createdAt": "2026-10-25T15:46:26.945Z",
+      "rejectionReason": null,
+      "phone": "0773758982",
+      "email": "anasmanssor07@gmail.com",
+      "ordersStockPin": "1212",
+      "receiptFooter": "Merci de votre visite à anasssss ! À très bientôt.",
+      "brandColor": "yellow",
+      "initials": "A",
+      "status": "approved",
+      "passwordPin": "123456",
+      "id": "rest-1792943186945",
+      "reportsPin": "4321",
+      "currency": "DH",
+      "submittedAt": "2026-10-25T15:46:26.945Z",
+      "tagline": "Café & Restaurant Lounge",
+      "stockPin": "1212",
+      "restaurantName": "anasssss",
+      "approvedAt": "2026-10-25T15:46:59.118Z",
+      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
+      "username": "anasssss"
+    },
+    {
+      "status": "approved",
+      "reportsPin": "4321",
+      "brandColor": "yellow",
+      "email": "anasmanssor07@gmail.com",
+      "ordersStockPin": "1212",
+      "phone": "0773758982",
+      "initials": "I",
+      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
+      "tagline": "Café & Restaurant Lounge",
+      "receiptFooter": "Merci de votre visite à ilii ! À très bientôt.",
+      "passwordPin": "1234",
+      "createdAt": "2026-10-25T14:55:35.030Z",
+      "username": "ilii",
+      "rejectionReason": null,
+      "submittedAt": "2026-10-25T14:55:35.030Z",
+      "id": "rest-1792940135030",
+      "approvedAt": "2026-10-25T14:57:18.472Z",
+      "restaurantName": "ilii",
+      "updatedAt": "2026-10-25T14:57:18.472Z",
+      "stockPin": "1212",
+      "currency": "DH"
+    },
+    {
+      "ordersStockPin": "1212",
+      "username": "anassss",
+      "createdAt": "2026-10-25T14:54:13.464Z",
+      "currency": "DH",
+      "reportsPin": "4321",
+      "passwordPin": "12345",
+      "brandColor": "yellow",
+      "stockPin": "1212",
+      "updatedAt": "2026-10-25T14:54:44.791Z",
+      "email": "SNDQK@DNSJDJ",
+      "phone": "07737892",
+      "id": "rest-1792940053464",
+      "rejectionReason": null,
+      "initials": "A",
+      "restaurantName": "anassss",
+      "tagline": "Café & Restaurant Lounge",
+      "submittedAt": "2026-10-25T14:54:13.464Z",
+      "status": "approved",
+      "receiptFooter": "Merci de votre visite à anassss ! À très bientôt.",
+      "address": "MARAKE H",
+      "approvedAt": "2026-10-25T14:54:44.791Z"
+    },
+    {
+      "ordersStockPin": "1212",
+      "createdAt": "2026-10-17T16:42:50.577Z",
+      "updatedAt": "2026-10-17T16:43:10.403Z",
+      "approvedAt": "2026-10-17T16:43:10.403Z",
+      "initials": "A",
+      "receiptFooter": "Merci de votre visite à ANASS ! À très bientôt.",
+      "status": "approved",
+      "passwordPin": "0707",
+      "restaurantName": "ANASS",
+      "address": "SQJSQSKQ",
+      "reportsPin": "4321",
+      "submittedAt": "2026-10-17T16:42:50.577Z",
+      "username": "anass",
+      "brandColor": "yellow",
+      "id": "rest-1792255370577",
+      "email": "SNSNQJJKQKQ@gmail.com",
+      "phone": "28219283",
+      "rejectionReason": null,
+      "stockPin": "1212",
+      "currency": "DH",
+      "tagline": "Café & Restaurant Lounge"
+    },
+    {
+      "passwordPin": "66666",
+      "status": "approved",
+      "id": "rest-1788475312605",
+      "ordersStockPin": "1212",
+      "email": "anasmanssor07@gmail.com",
+      "phone": "68888844",
+      "initials": "H",
+      "approvedAt": "2026-09-03T22:42:17.412Z",
+      "updatedAt": "2026-09-03T22:42:17.412Z",
+      "createdAt": "2026-09-03T22:41:52.605Z",
+      "currency": "DH",
+      "tagline": "Café & Restaurant Lounge",
+      "stockPin": "1212",
+      "restaurantName": "Hhhhhh",
+      "receiptFooter": "Merci de votre visite à Hhhhhh ! À très bientôt.",
+      "brandColor": "yellow",
+      "username": "hhhhhh",
+      "submittedAt": "2026-09-03T22:41:52.605Z",
+      "reportsPin": "4321",
+      "address": "Boumljvh"
+    },
+    {
+      "stockPin": "1212",
+      "status": "pending",
+      "brandColor": "yellow",
+      "reportsPin": "4321",
+      "currency": "DH",
+      "username": "hhhj",
+      "submittedAt": "2026-09-03T14:38:39.261Z",
+      "id": "rest-1788446319261",
+      "restaurantName": "Hhhj",
+      "createdAt": "2026-09-03T14:38:39.261Z",
+      "phone": "1717182",
+      "email": "anasmanssor07@gmail.com",
+      "updatedAt": "2026-09-03T14:38:39.261Z",
+      "passwordPin": "6666",
+      "receiptFooter": "Merci de votre visite à Hhhj ! À très bientôt.",
+      "address": "Dhdjdj",
+      "tagline": "Café & Restaurant Lounge",
+      "initials": "H",
+      "ordersStockPin": "1212"
+    },
+    {
+      "restaurantName": "EZZAE",
+      "initials": "E",
+      "passwordPin": "1222",
+      "tagline": "Café & Restaurant Lounge",
+      "id": "rest-1788443078044",
+      "address": "TDTDJJFGFFFFFFFFF",
+      "receiptFooter": "Merci de votre visite à EZZAE ! À très bientôt.",
+      "ordersStockPin": "1212",
+      "updatedAt": "2026-09-03T13:44:38.044Z",
+      "createdAt": "2026-09-03T13:44:38.044Z",
+      "username": "ezzae",
+      "brandColor": "yellow",
+      "currency": "DH",
+      "email": "anasmanssor07@gmail.com",
+      "phone": "22132",
+      "reportsPin": "4321",
+      "status": "pending",
+      "submittedAt": "2026-09-03T13:44:38.044Z",
+      "stockPin": "1212"
+    },
+    {
+      "reportsPin": "4321",
+      "updatedAt": "2026-09-03T13:42:13.712Z",
+      "initials": "C",
+      "createdAt": "2026-09-03T13:42:13.712Z",
+      "phone": "3423211",
+      "email": "anasmanssor07@gmail.com",
+      "passwordPin": "1555",
+      "brandColor": "yellow",
+      "tagline": "Café & Restaurant Lounge",
+      "restaurantName": "casa",
+      "address": "ZJEZAJ",
+      "username": "casa",
+      "currency": "DH",
+      "ordersStockPin": "1212",
+      "submittedAt": "2026-09-03T13:42:13.712Z",
+      "status": "pending",
+      "receiptFooter": "Merci de votre visite à casa ! À très bientôt.",
+      "stockPin": "1212",
+      "id": "rest-1788442933712"
+    },
+    {
+      "reportsPin": "4321",
+      "restaurantName": "CASA'S PIZZA",
+      "initials": "CP",
+      "updatedAt": "2026-09-03T13:28:24.573Z",
+      "tagline": "Café & Restaurant Lounge",
+      "email": "anasmanssor07@gmail.com",
+      "createdAt": "2026-09-03T13:27:51.236Z",
+      "phone": "0773758982",
+      "receiptFooter": "Merci de votre visite à CASA'S PIZZA ! À très bientôt.",
+      "submittedAt": "2026-09-03T13:27:51.236Z",
+      "id": "rest-1788442071236",
+      "brandColor": "yellow",
+      "address": "PORTES DES POSTES ",
+      "ordersStockPin": "1212",
+      "status": "approved",
+      "username": "casa_s_pizza",
+      "approvedAt": "2026-09-03T13:28:24.573Z",
+      "currency": "DH",
+      "passwordPin": "4567",
+      "stockPin": "1212"
+    }
+  ],
+  "restaurantData": {
+    "anasssss": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:16:28.857Z"
+    },
+    "casa_pizza": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "allloooooolllkkkj": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "ilii": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "anassss": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "anass": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "hhhhhh": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "hhhj": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "ezzae": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "casa": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    },
+    "casa_s_pizza": {
+      "orders": [],
+      "stockMovements": [],
+      "tables": [
+        {
+          "id": 1,
+          "number": 1,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 2,
+          "number": 2,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 3,
+          "number": 3,
+          "seats": 4,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 4,
+          "number": 4,
+          "seats": 6,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 5,
+          "number": 5,
+          "seats": 2,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 6,
+          "number": 6,
+          "seats": 8,
+          "section": "Salle Principale",
+          "status": "available"
+        },
+        {
+          "id": 7,
+          "number": 7,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 8,
+          "number": 8,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 9,
+          "number": 9,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 10,
+          "number": 10,
+          "seats": 6,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 11,
+          "number": 11,
+          "seats": 2,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 12,
+          "number": 12,
+          "seats": 4,
+          "section": "Terrasse",
+          "status": "available"
+        },
+        {
+          "id": 13,
+          "number": 13,
+          "seats": 6,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 14,
+          "number": 14,
+          "seats": 10,
+          "section": "Salon VIP",
+          "status": "available"
+        },
+        {
+          "id": 15,
+          "number": 15,
+          "seats": 4,
+          "section": "Salon VIP",
+          "status": "available"
+        }
+      ],
+      "inventory": [
+        {
+          "id": "inv-1",
+          "name": "Café Arabica Grains",
+          "category": "Beverages & Coffee",
+          "quantity": 18.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 140,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-2",
+          "name": "Lait Entier Pasteurisé",
+          "category": "Dairy & Cheese",
+          "quantity": 42,
+          "unit": "L",
+          "minThreshold": 15,
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-3",
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "quantity": 12,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 160,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-4",
+          "name": "Poulet Fermier Découpé",
+          "category": "Meat & Seafood",
+          "quantity": 24,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 55,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-5",
+          "name": "Saumon Atlantique Pavés",
+          "category": "Meat & Seafood",
+          "quantity": 6.5,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 180,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-6",
+          "name": "Crevettes Roses Fraîches",
+          "category": "Meat & Seafood",
+          "quantity": 10,
+          "unit": "kg",
+          "minThreshold": 6,
+          "unitCost": 120,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-7",
+          "name": "Viande Séchée Khlii",
+          "category": "Meat & Seafood",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 3,
+          "unitCost": 220,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-8",
+          "name": "Oranges Marocaines",
+          "category": "Produce",
+          "quantity": 85,
+          "unit": "kg",
+          "minThreshold": 20,
+          "unitCost": 6,
+          "lastRestocked": "2026-08-12"
+        },
+        {
+          "id": "inv-9",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "quantity": 14,
+          "unit": "kg",
+          "minThreshold": 8,
+          "unitCost": 28,
+          "lastRestocked": "2026-08-11"
+        },
+        {
+          "id": "inv-10",
+          "name": "Nutella Pot 3kg",
+          "category": "Dry Goods & Pastry",
+          "quantity": 5,
+          "unit": "units",
+          "minThreshold": 2,
+          "unitCost": 240,
+          "lastRestocked": "2026-08-05"
+        },
+        {
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "category": "Dairy & Cheese",
+          "quantity": 15,
+          "unit": "kg",
+          "minThreshold": 5,
+          "unitCost": 75,
+          "lastRestocked": "2026-08-10"
+        },
+        {
+          "id": "inv-12",
+          "name": "Beurre Doux",
+          "category": "Dairy & Cheese",
+          "quantity": 8,
+          "unit": "kg",
+          "minThreshold": 4,
+          "unitCost": 85,
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "id": "inv-13",
+          "name": "Semoule de Couscous",
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "id": "inv-14",
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "category": "Beverages & Coffee",
+          "quantity": 120,
+          "unit": "units",
+          "minThreshold": 40,
+          "unitCost": 3.5,
+          "lastRestocked": "2026-08-10"
+        }
+      ],
+      "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyRevenue": 0,
+        "totalOrdersToday": 0,
+        "averageTicketDH": 0,
+        "topSellingItems": [],
+        "categorySales": [
+          {
+            "category": "Petit Déjeuner",
+            "amount": 0
+          },
+          {
+            "category": "Le Coin Marocain",
+            "amount": 0
+          },
+          {
+            "category": "Plats & Brochettes",
+            "amount": 0
+          },
+          {
+            "category": "Entrées & Pâtes",
+            "amount": 0
+          },
+          {
+            "category": "Jus & Cocktails",
+            "amount": 0
+          },
+          {
+            "category": "Cafés & Boissons",
+            "amount": 0
+          },
+          {
+            "category": "Desserts & Crêpes",
+            "amount": 0
+          }
+        ],
+        "paymentBreakdown": [
+          {
+            "method": "Carte Bancaire",
+            "amount": 0
+          },
+          {
+            "method": "Espèces (DH)",
+            "amount": 0
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Avril",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Mai",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juin",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Juillet",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "month": "Août (Encours)",
+            "revenue": 0,
+            "orders": 0
+          }
+        ],
+        "dailyHourlyData": [
+          {
+            "hour": "08:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "10:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "12:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "14:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "16:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "18:00",
+            "revenue": 0,
+            "orders": 0
+          },
+          {
+            "hour": "20:00",
+            "revenue": 0,
+            "orders": 0
+          }
+        ]
+      },
+      "updatedAt": "2026-11-11T13:26:07.457Z"
+    }
+  }
 }

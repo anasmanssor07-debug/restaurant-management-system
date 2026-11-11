@@ -30,6 +30,23 @@ import {
   Loader2
 } from 'lucide-react';
 
+function formatRegistrationDate(dateStr?: string): string {
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch {
+    return dateStr;
+  }
+}
+
 export const LoginModal: React.FC = () => {
   const {
     registeredRestaurants,
@@ -1210,31 +1227,45 @@ export const LoginModal: React.FC = () => {
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <div className="min-w-0 space-y-0.5">
+                              <div className="min-w-0 space-y-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <h4 className="text-xs sm:text-sm font-black text-white truncate">
                                     {restaurant.restaurantName}
                                   </h4>
                                   {isPending && (
-                                    <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                                      En attente
+                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30 flex items-center gap-1">
+                                      <Clock className="w-2.5 h-2.5" />
+                                      <span>En attente</span>
                                     </span>
                                   )}
                                   {isApproved && (
-                                    <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
-                                      Actif
+                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1">
+                                      <CheckCircle2 className="w-2.5 h-2.5" />
+                                      <span>Actif</span>
                                     </span>
                                   )}
                                   {isRejected && (
-                                    <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-red-400/20 text-red-300 border border-red-400/30">
-                                      Refusé
+                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-400/20 text-red-300 border border-red-400/30 flex items-center gap-1">
+                                      <XCircle className="w-2.5 h-2.5" />
+                                      <span>Refusé</span>
                                     </span>
                                   )}
                                 </div>
-                                <div className="flex items-center gap-2 text-[10px] text-zinc-400 flex-wrap">
+                                <div className="flex items-center gap-2 text-[10px] text-zinc-300 flex-wrap">
+                                  {restaurant.email && (
+                                    <span className="text-amber-300/90 font-medium">✉️ {restaurant.email}</span>
+                                  )}
                                   {restaurant.phone && <span>📞 {restaurant.phone}</span>}
-                                  {restaurant.email && <span>✉️ {restaurant.email}</span>}
                                   {restaurant.currency && <span>Devise: {restaurant.currency}</span>}
+                                </div>
+                                <div className="flex items-center gap-2 text-[9px] text-zinc-400 flex-wrap">
+                                  {(restaurant.submittedAt || restaurant.createdAt) && (
+                                    <span className="text-amber-400 font-medium flex items-center gap-1">
+                                      <Clock className="w-2.5 h-2.5 text-amber-400" />
+                                      <span>Soumis le : {formatRegistrationDate(restaurant.submittedAt || restaurant.createdAt)}</span>
+                                    </span>
+                                  )}
+                                  <span className="text-zinc-500 font-mono">ID: {restaurant.id}</span>
                                 </div>
                               </div>
 
