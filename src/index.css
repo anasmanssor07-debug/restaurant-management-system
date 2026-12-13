@@ -67,14 +67,29 @@
 
   body.printing-qr-codes .qr-print-modal-container {
     position: static !important;
+    inset: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
     background: #ffffff !important;
     padding: 0 !important;
   }
 
   body.printing-qr-codes .qr-print-modal-container > div {
+    display: block !important;
     max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
     box-shadow: none !important;
     border: none !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-qr-codes .qr-print-body {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 0 !important;
   }
 
   body.printing-qr-codes .print-hide-area {

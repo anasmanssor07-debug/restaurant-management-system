@@ -91,10 +91,12 @@ function getPublicParamsFromUrl() {
   const rawTable = params.get('table') || params.get('t') || '';
   const parsedTable = parseInt(rawTable, 10);
   const initialTable = !isNaN(parsedTable) && parsedTable > 0 ? parsedTable : null;
+  const initialCategory = (params.get('cat') || params.get('category') || '').trim();
 
   return {
     restaurantSlug,
     initialTable,
+    initialCategory,
     hasExplicitRestaurant: Boolean(restaurantSlug),
     hasLockedTable: initialTable !== null
   };
@@ -103,12 +105,14 @@ function getPublicParamsFromUrl() {
 interface PublicMenuPageProps {
   previewRestaurantSlug?: string;
   previewTableNumber?: number | null;
+  previewCategory?: string;
   embeddedPreview?: boolean;
 }
 
 export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
   previewRestaurantSlug,
   previewTableNumber,
+  previewCategory,
   embeddedPreview = false
 }) => {
   const urlInfo = useMemo(() => {
@@ -116,12 +120,13 @@ export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
       return {
         restaurantSlug: previewRestaurantSlug,
         initialTable: previewTableNumber ?? null,
+        initialCategory: (previewCategory || '').trim(),
         hasExplicitRestaurant: Boolean(previewRestaurantSlug),
         hasLockedTable: previewTableNumber !== undefined && previewTableNumber !== null
       };
     }
     return getPublicParamsFromUrl();
-  }, [previewRestaurantSlug, previewTableNumber]);
+  }, [previewRestaurantSlug, previewTableNumber, previewCategory]);
 
   const [selectedSlug, setSelectedSlug] = useState<string>(urlInfo.restaurantSlug);
   const [restaurant, setRestaurant] = useState<PublicRestaurant | null>(null);
@@ -196,7 +201,15 @@ export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
         if (Array.isArray(data.availableRestaurants)) {
           setAvailableRestaurants(data.availableRestaurants);
         }
-        setCategories(Array.isArray(data.categories) ? data.categories : ['Tous']);
+        const loadedCategories: string[] = Array.isArray(data.categories) ? data.categories : ['Tous'];
+        setCategories(loadedCategories);
+        if (urlInfo.initialCategory) {
+          const normTarget = urlInfo.initialCategory.toLowerCase();
+          const matchedCat = loadedCategories.find(c => c.toLowerCase() === normTarget);
+          setActiveCategory(matchedCat || 'Tous');
+        } else if (previewCategory !== undefined) {
+          setActiveCategory('Tous');
+        }
         setMenuItems(Array.isArray(data.menuItems) ? data.menuItems : []);
         const loadedTables: PublicTable[] = Array.isArray(data.tables) ? data.tables : [];
         setTables(loadedTables);
