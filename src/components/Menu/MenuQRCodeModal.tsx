@@ -24,7 +24,8 @@ export const MenuQRCodeModal: React.FC = () => {
     tables,
     isQrMenuModalOpen,
     setIsQrMenuModalOpen,
-    qrModalTableNumber
+    qrModalTableNumber,
+    updateRestaurantInfo
   } = useRestaurant();
 
   const isPreviewOrLocalHost = (hostname: string): boolean => {
@@ -39,9 +40,24 @@ export const MenuQRCodeModal: React.FC = () => {
     );
   };
 
+  const extractCleanBaseUrl = (candidate: string): string => {
+    const trimmed = (candidate || '').trim();
+    if (!trimmed) return '';
+    const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+      const parsed = new URL(withProto);
+      const cleanPath = parsed.pathname.replace(/\/menu(\/.*)?$/i, '').replace(/\/+$/, '');
+      return `${parsed.origin}${cleanPath}`;
+    } catch {
+      return '';
+    }
+  };
+
   const isValidPublishedOrigin = (candidate: string): boolean => {
     try {
-      const parsed = new URL(candidate);
+      const clean = extractCleanBaseUrl(candidate);
+      if (!clean) return false;
+      const parsed = new URL(clean);
       return parsed.protocol === 'https:' && !isPreviewOrLocalHost(parsed.hostname);
     } catch {
       return false;
@@ -53,28 +69,88 @@ export const MenuQRCodeModal: React.FC = () => {
   const isPrivatePreviewHost = isPreviewOrLocalHost(currentHost) || !currentOrigin.startsWith('https://');
 
   const storageKey = `qr_public_base_url_${(currentRestaurant.username || 'default').toLowerCase()}`;
+  const globalStorageKey = 'qr_public_base_url_global';
+  const savedLinksKey = 'qr_saved_https_urls';
 
-  const getInitialPublishedBaseUrl = () => {
+  const loadSavedHttpsUrls = (): string[] => {
     try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved && saved.trim() && isValidPublishedOrigin(saved.trim())) {
-        return saved.trim().replace(/\/+$/, '');
+      const raw = localStorage.getItem(savedLinksKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed
+            .map(item => extractCleanBaseUrl(String(item)))
+            .filter((u, idx, arr) => Boolean(u) && isValidPublishedOrigin(u) && arr.indexOf(u) === idx);
+        }
       }
     } catch {}
-    return isPrivatePreviewHost ? '' : currentOrigin.replace(/\/+$/, '');
+    return [];
+  };
+
+  const getInitialPublishedBaseUrl = () => {
+    if (!isPrivatePreviewHost && isValidPublishedOrigin(currentOrigin)) {
+      return extractCleanBaseUrl(currentOrigin);
+    }
+    if (currentRestaurant.publicMenuBaseUrl && isValidPublishedOrigin(currentRestaurant.publicMenuBaseUrl)) {
+      return extractCleanBaseUrl(currentRestaurant.publicMenuBaseUrl);
+    }
+    try {
+      const savedPerRest = localStorage.getItem(storageKey);
+      if (savedPerRest && isValidPublishedOrigin(savedPerRest)) {
+        return extractCleanBaseUrl(savedPerRest);
+      }
+      const savedGlobal = localStorage.getItem(globalStorageKey);
+      if (savedGlobal && isValidPublishedOrigin(savedGlobal)) {
+        return extractCleanBaseUrl(savedGlobal);
+      }
+    } catch {}
+    const savedHistory = loadSavedHttpsUrls();
+    if (savedHistory.length > 0) {
+      return savedHistory[0];
+    }
+    return '';
   };
 
   const [viewMode, setViewMode] = useState<'single' | 'all-tables' | 'preview'>('single');
   const [selectedTable, setSelectedTable] = useState<number | 'general'>('general');
   const [publicBaseUrl, setPublicBaseUrl] = useState<string>(getInitialPublishedBaseUrl);
+  const [savedHttpsUrls, setSavedHttpsUrls] = useState<string[]>(loadSavedHttpsUrls);
   const [singleQrDataUrl, setSingleQrDataUrl] = useState<string>('');
   const [tableQrMap, setTableQrMap] = useState<Record<number, string>>({});
   const [copied, setCopied] = useState(false);
 
-  // Sync saved public base URL when restaurant changes (never prefill a preview URL)
+  const persistValidPublishedUrl = (cleanUrl: string) => {
+    if (!cleanUrl || !isValidPublishedOrigin(cleanUrl)) return;
+    try {
+      localStorage.setItem(storageKey, cleanUrl);
+      localStorage.setItem(globalStorageKey, cleanUrl);
+      const nextHistory = [cleanUrl, ...loadSavedHttpsUrls().filter(u => u !== cleanUrl)].slice(0, 5);
+      localStorage.setItem(savedLinksKey, JSON.stringify(nextHistory));
+      setSavedHttpsUrls(nextHistory);
+    } catch {}
+
+    if (currentRestaurant.username && currentRestaurant.publicMenuBaseUrl !== cleanUrl) {
+      updateRestaurantInfo({ publicMenuBaseUrl: cleanUrl });
+      fetch('/api/accounts/update-info', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: currentRestaurant.username,
+          publicMenuBaseUrl: cleanUrl
+        })
+      }).catch(() => {});
+    }
+  };
+
+  // Sync saved public base URL when restaurant changes or when opened on live HTTPS deployment
   useEffect(() => {
-    setPublicBaseUrl(getInitialPublishedBaseUrl());
-  }, [storageKey, currentOrigin, isPrivatePreviewHost]);
+    const resolved = getInitialPublishedBaseUrl();
+    setPublicBaseUrl(resolved);
+    setSavedHttpsUrls(loadSavedHttpsUrls());
+    if (resolved && !isPrivatePreviewHost && isValidPublishedOrigin(currentOrigin)) {
+      persistValidPublishedUrl(resolved);
+    }
+  }, [storageKey, currentOrigin, isPrivatePreviewHost, currentRestaurant.publicMenuBaseUrl]);
 
   // Sync initial table selection when opened from TablesView
   useEffect(() => {
@@ -91,10 +167,9 @@ export const MenuQRCodeModal: React.FC = () => {
   }, [isQrMenuModalOpen, qrModalTableNumber]);
 
   const normalizedBaseUrl = useMemo(() => {
-    const raw = (publicBaseUrl || '').trim().replace(/\/+$/, '');
+    const raw = (publicBaseUrl || '').trim();
     if (!raw) return '';
-    if (/^https?:\/\//i.test(raw)) return raw;
-    return `https://${raw}`;
+    return extractCleanBaseUrl(raw);
   }, [publicBaseUrl]);
 
   const hasValidPublishedUrl = useMemo(
@@ -131,14 +206,17 @@ export const MenuQRCodeModal: React.FC = () => {
 
   const handleBaseUrlChange = (val: string) => {
     setPublicBaseUrl(val);
-    try {
-      const trimmed = val.trim().replace(/\/+$/, '');
-      if (trimmed && isValidPublishedOrigin(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`)) {
-        localStorage.setItem(storageKey, trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
-      } else if (!trimmed) {
+    const trimmed = val.trim();
+    if (!trimmed) {
+      try {
         localStorage.removeItem(storageKey);
-      }
-    } catch {}
+      } catch {}
+      return;
+    }
+    const clean = extractCleanBaseUrl(trimmed);
+    if (clean && isValidPublishedOrigin(clean)) {
+      persistValidPublishedUrl(clean);
+    }
   };
 
   // Generate QR code ONLY when a valid permanent HTTPS URL is available (never for preview URLs)
@@ -412,6 +490,32 @@ export const MenuQRCodeModal: React.FC = () => {
                     <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1">
                       Saisissez une URL HTTPS publique valide (les liens <code className="font-mono">ais-dev-...</code> ou locaux sont refusés).
                     </p>
+                  )}
+                  {savedHttpsUrls.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                        Liens HTTPS enregistrés (cliquer pour réutiliser) :
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {savedHttpsUrls.map(savedUrl => {
+                          const isSelected = normalizedBaseUrl === savedUrl;
+                          return (
+                            <button
+                              key={savedUrl}
+                              type="button"
+                              onClick={() => handleBaseUrlChange(savedUrl)}
+                              className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono transition-colors truncate max-w-full ${
+                                isSelected
+                                  ? 'bg-amber-500/15 border-amber-500 text-amber-900 dark:text-yellow-300 font-bold'
+                                  : 'bg-slate-100 dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:border-amber-400'
+                              }`}
+                            >
+                              {savedUrl.replace(/^https:\/\//, '')}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
                 </div>
 

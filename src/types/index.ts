@@ -24,6 +24,7 @@ export interface RestaurantAccount {
   ordersPin?: string; // Dedicated PIN for orders history
   stockPin?: string; // Dedicated PIN for kitchen stock
   reportsPin?: string; // Default '4321' - protects financial reports
+  publicMenuBaseUrl?: string; // Saved permanent HTTPS origin for public QR menus
   submittedAt?: string;
   createdAt: string;
 }

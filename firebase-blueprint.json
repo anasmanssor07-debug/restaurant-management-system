@@ -19,6 +19,7 @@
         "brandColor": { "type": "string" },
         "ordersStockPin": { "type": "string" },
         "reportsPin": { "type": "string" },
+        "publicMenuBaseUrl": { "type": "string" },
         "status": { "type": "string", "enum": ["approved", "pending", "rejected"] },
         "rejectionReason": { "type": "string" },
         "submittedAt": { "type": "string" },

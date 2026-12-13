@@ -19,11 +19,16 @@ import { INITIAL_TABLES } from './src/data/initialData';
 const resolvedDir =
   typeof __dirname !== 'undefined' ? __dirname : process.cwd();
 
+const isBundledServer =
+  typeof __filename !== 'undefined' && __filename.endsWith('server.cjs');
+const isCloudRunProd = Boolean(
+  process.env.K_SERVICE && !process.env.K_SERVICE.startsWith('ais-dev-')
+);
+const isProductionMode =
+  process.env.NODE_ENV === 'production' || isBundledServer || isCloudRunProd;
+
 const app = express();
-const PORT =
-  process.env.NODE_ENV === 'production'
-    ? Number(process.env.PORT) || 3000
-    : 3000;
+const PORT = isProductionMode ? Number(process.env.PORT) || 3000 : 3000;
 
 app.use(express.json({ limit: '25mb' }));
 
@@ -901,7 +906,7 @@ app.post('/api/accounts/login', async (req, res) => {
 
 // Update restaurant account information (PINs, Name, Currency, etc.)
 app.post('/api/accounts/update-info', async (req, res) => {
-  const { username, restaurantName, address, phone, currency, tagline, receiptFooter, ordersStockPin, ordersPin, stockPin, reportsPin, brandColor } = req.body;
+  const { username, restaurantName, address, phone, currency, tagline, receiptFooter, ordersStockPin, ordersPin, stockPin, reportsPin, brandColor, publicMenuBaseUrl } = req.body;
   const cleanUser = (username || '').trim().toLowerCase();
 
   const allAccounts = await getCentralAccounts();
@@ -922,6 +927,7 @@ app.post('/api/accounts/update-info', async (req, res) => {
   if (stockPin) matched.stockPin = stockPin.trim();
   if (reportsPin) matched.reportsPin = reportsPin.trim();
   if (brandColor) matched.brandColor = brandColor;
+  if (publicMenuBaseUrl !== undefined) matched.publicMenuBaseUrl = String(publicMenuBaseUrl || '').trim();
 
   await saveAccountToCentral(matched);
   const updatedAccounts = await getCentralAccounts();
@@ -1352,7 +1358,7 @@ app.post('/api/public/menu/:username/orders', async (req, res) => {
 // ---------------- VITE & STATIC SERVING ----------------
 
 async function startServer() {
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProductionMode) {
     try {
       const { createServer: createViteServer } = await import('vite');
       const vite = await createViteServer({
