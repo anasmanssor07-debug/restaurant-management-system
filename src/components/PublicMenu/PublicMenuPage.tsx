@@ -100,8 +100,28 @@ function getPublicParamsFromUrl() {
   };
 }
 
-export const PublicMenuPage: React.FC = () => {
-  const urlInfo = useMemo(() => getPublicParamsFromUrl(), []);
+interface PublicMenuPageProps {
+  previewRestaurantSlug?: string;
+  previewTableNumber?: number | null;
+  embeddedPreview?: boolean;
+}
+
+export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
+  previewRestaurantSlug,
+  previewTableNumber,
+  embeddedPreview = false
+}) => {
+  const urlInfo = useMemo(() => {
+    if (previewRestaurantSlug !== undefined) {
+      return {
+        restaurantSlug: previewRestaurantSlug,
+        initialTable: previewTableNumber ?? null,
+        hasExplicitRestaurant: Boolean(previewRestaurantSlug),
+        hasLockedTable: previewTableNumber !== undefined && previewTableNumber !== null
+      };
+    }
+    return getPublicParamsFromUrl();
+  }, [previewRestaurantSlug, previewTableNumber]);
 
   const [selectedSlug, setSelectedSlug] = useState<string>(urlInfo.restaurantSlug);
   const [restaurant, setRestaurant] = useState<PublicRestaurant | null>(null);
@@ -120,6 +140,18 @@ export const PublicMenuPage: React.FC = () => {
   // Table selection
   const [selectedTableNumber, setSelectedTableNumber] = useState<number | null>(urlInfo.initialTable);
   const [isTablePickerOpen, setIsTablePickerOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (previewRestaurantSlug !== undefined) {
+      setSelectedSlug(previewRestaurantSlug);
+    }
+  }, [previewRestaurantSlug]);
+
+  useEffect(() => {
+    if (previewTableNumber !== undefined) {
+      setSelectedTableNumber(previewTableNumber ?? null);
+    }
+  }, [previewTableNumber]);
 
   // Cart & Modals
   const [cart, setCart] = useState<CartEntry[]>([]);
@@ -767,7 +799,11 @@ export const PublicMenuPage: React.FC = () => {
 
       {/* Sticky Bottom Cart Bar (Compact Thumb-Zone CTA) */}
       {totalItemsCount > 0 && !isCartOpen && !confirmedOrder && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div
+          className={`${
+            embeddedPreview ? 'sticky' : 'fixed'
+          } bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]`}
+        >
           <div className="max-w-3xl mx-auto">
             <button
               type="button"
@@ -802,7 +838,7 @@ export const PublicMenuPage: React.FC = () => {
 
       {/* Option & Custom Note Picker Bottom Sheet / Modal */}
       {optionPickerItem && (
-        <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div className="fixed inset-0 z-[60] bg-stone-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3 border-b border-stone-200 pb-3">
               <div>
@@ -880,7 +916,7 @@ export const PublicMenuPage: React.FC = () => {
 
       {/* Table Picker Modal / Bottom Sheet */}
       {isTablePickerOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div className="fixed inset-0 z-[60] bg-stone-950/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-stone-200 pb-3">
               <div>
@@ -930,7 +966,7 @@ export const PublicMenuPage: React.FC = () => {
 
       {/* Shopping Cart Drawer / Bottom Sheet */}
       {isCartOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div className="fixed inset-0 z-[60] bg-stone-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
             {/* Cart Header */}
             <div className="p-4 sm:p-5 border-b border-stone-200 flex items-center justify-between shrink-0">

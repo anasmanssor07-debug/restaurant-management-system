@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import QRCode from 'qrcode';
 import { useRestaurant } from '../../context/RestaurantContext';
+import { PublicMenuPage } from '../PublicMenu/PublicMenuPage';
 import {
   QrCode,
   X,
@@ -11,7 +12,10 @@ import {
   ExternalLink,
   Smartphone,
   Grid,
-  Sparkles
+  Sparkles,
+  AlertTriangle,
+  Globe,
+  RotateCcw
 } from 'lucide-react';
 
 export const MenuQRCodeModal: React.FC = () => {
@@ -23,11 +27,38 @@ export const MenuQRCodeModal: React.FC = () => {
     qrModalTableNumber
   } = useRestaurant();
 
+  const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+  const isPrivatePreviewHost = currentHost.startsWith('ais-dev-');
+
+  const storageKey = `qr_public_base_url_${(currentRestaurant.username || 'default').toLowerCase()}`;
+
   const [viewMode, setViewMode] = useState<'single' | 'all-tables' | 'preview'>('single');
   const [selectedTable, setSelectedTable] = useState<number | 'general'>('general');
+  const [publicBaseUrl, setPublicBaseUrl] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved && saved.trim()) return saved.trim();
+    } catch {}
+    return currentOrigin;
+  });
   const [singleQrDataUrl, setSingleQrDataUrl] = useState<string>('');
   const [tableQrMap, setTableQrMap] = useState<Record<number, string>>({});
   const [copied, setCopied] = useState(false);
+
+  // Sync saved public base URL when restaurant changes
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved && saved.trim()) {
+        setPublicBaseUrl(saved.trim());
+      } else {
+        setPublicBaseUrl(currentOrigin);
+      }
+    } catch {
+      setPublicBaseUrl(currentOrigin);
+    }
+  }, [storageKey, currentOrigin]);
 
   // Sync initial table selection when opened from TablesView
   useEffect(() => {
@@ -43,8 +74,23 @@ export const MenuQRCodeModal: React.FC = () => {
     }
   }, [isQrMenuModalOpen, qrModalTableNumber]);
 
+  const normalizedBaseUrl = useMemo(() => {
+    const raw = (publicBaseUrl || currentOrigin).trim().replace(/\/+$/, '');
+    if (!raw) return currentOrigin;
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return `https://${raw}`;
+  }, [publicBaseUrl, currentOrigin]);
+
+  const effectiveHostIsPrivate = useMemo(() => {
+    try {
+      const u = new URL(normalizedBaseUrl);
+      return u.hostname.startsWith('ais-dev-');
+    } catch {
+      return isPrivatePreviewHost;
+    }
+  }, [normalizedBaseUrl, isPrivatePreviewHost]);
+
   const buildPublicMenuUrl = (tableNum?: number | 'general') => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
     const params = new URLSearchParams();
     if (currentRestaurant.username) {
       params.set('r', currentRestaurant.username);
@@ -52,13 +98,25 @@ export const MenuQRCodeModal: React.FC = () => {
     if (typeof tableNum === 'number' && tableNum > 0) {
       params.set('table', String(tableNum));
     }
-    return `${origin}/menu?${params.toString()}`;
+    return `${normalizedBaseUrl}/menu?${params.toString()}`;
   };
 
   const activeUrl = useMemo(
     () => buildPublicMenuUrl(selectedTable),
-    [currentRestaurant.username, selectedTable]
+    [normalizedBaseUrl, currentRestaurant.username, selectedTable]
   );
+
+  const handleBaseUrlChange = (val: string) => {
+    setPublicBaseUrl(val);
+    try {
+      const trimmed = val.trim();
+      if (trimmed) {
+        localStorage.setItem(storageKey, trimmed);
+      } else {
+        localStorage.removeItem(storageKey);
+      }
+    } catch {}
+  };
 
   // Generate QR code for single view
   useEffect(() => {
@@ -111,7 +169,7 @@ export const MenuQRCodeModal: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [isQrMenuModalOpen, viewMode, tables, currentRestaurant.username]);
+  }, [isQrMenuModalOpen, viewMode, tables, currentRestaurant.username, normalizedBaseUrl]);
 
   if (!isQrMenuModalOpen) return null;
 
@@ -213,9 +271,25 @@ export const MenuQRCodeModal: React.FC = () => {
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+          {/* Private AI Studio Dev Preview Host Warning */}
+          {effectiveHostIsPrivate && viewMode !== 'preview' && (
+            <div className="print-hide-area bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 rounded-2xl p-3.5 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold">
+                  Lien d'aperçu privé détecté (<code className="font-mono">ais-dev-...</code>)
+                </p>
+                <p className="text-[11px] opacity-90 leading-relaxed">
+                  L'adresse <code className="font-mono">ais-dev-...</code> est réservée à votre éditeur AI Studio : si vous la scannez sur un téléphone ou Safari, Google affiche l'erreur <em>« blocking a required security cookie »</em>.
+                  Pour tester sans erreur dès maintenant, utilisez l'onglet <strong>Tester le Menu Client</strong>. Pour imprimer de vrais QR codes scannables par vos clients, <strong>publiez d'abord l'application</strong> (bouton <em>Publish</em> / Cloud Run) puis ouvrez-la depuis son URL publique (ou collez cette URL ci-dessous).
+                </p>
+              </div>
+            </div>
+          )}
+
           {viewMode === 'single' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               {/* Printable QR Card */}
               <div id="qr-printable-area" className="bg-stone-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-2xl p-6 text-center space-y-4">
                 <div className="space-y-1">
@@ -273,6 +347,32 @@ export const MenuQRCodeModal: React.FC = () => {
                 </div>
 
                 <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-amber-600 dark:text-yellow-400" />
+                      <span>Domaine / URL publique publiée</span>
+                    </label>
+                    {normalizedBaseUrl !== currentOrigin && (
+                      <button
+                        type="button"
+                        onClick={() => handleBaseUrlChange(currentOrigin)}
+                        className="text-[11px] font-bold text-amber-700 dark:text-yellow-400 hover:underline flex items-center gap-1"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Réinitialiser</span>
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="url"
+                    value={publicBaseUrl}
+                    onChange={e => handleBaseUrlChange(e.target.value)}
+                    placeholder="https://votre-app-publiee.run.app"
+                    className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
+                <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 mb-1.5">
                     Lien public du menu (/menu)
                   </label>
@@ -294,7 +394,7 @@ export const MenuQRCodeModal: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={handleDownloadPng}
@@ -314,18 +414,29 @@ export const MenuQRCodeModal: React.FC = () => {
                   </button>
                 </div>
 
-                <a
-                  href={activeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setViewMode('preview')}
                   className="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
                 >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>Ouvrir la page /menu dans un nouvel onglet</span>
-                </a>
+                  <Smartphone className="w-4 h-4" />
+                  <span>Tester le menu client ici (sans erreur de cookie)</span>
+                </button>
 
-                <div className="p-3.5 bg-amber-50 dark:bg-yellow-400/10 border border-amber-200 dark:border-yellow-400/20 rounded-xl text-xs text-amber-900 dark:text-yellow-200 space-y-1">
-                  <p className="font-bold flex items-center gap-1.5">
+                {!effectiveHostIsPrivate && (
+                  <a
+                    href={activeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>Ouvrir le lien public dans un nouvel onglet</span>
+                  </a>
+                )}
+
+                <div className="p-3.5 bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl text-xs text-slate-700 dark:text-zinc-300 space-y-1">
+                  <p className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-yellow-400">
                     <Sparkles className="w-3.5 h-3.5 shrink-0" />
                     <span>Sécurité & Synchronisation</span>
                   </p>
@@ -413,23 +524,16 @@ export const MenuQRCodeModal: React.FC = () => {
                     ))}
                   </select>
                 </div>
-                <a
-                  href={activeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-bold text-amber-700 dark:text-yellow-400 hover:underline flex items-center gap-1"
-                >
-                  <span>Plein écran</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                  Mode aperçu direct actif (commandes réelles)
+                </span>
               </div>
 
-              <div className="mx-auto max-w-[390px] border-4 border-slate-900 dark:border-zinc-700 rounded-3xl overflow-hidden bg-stone-50 shadow-xl">
-                <iframe
-                  key={activeUrl}
-                  src={activeUrl}
-                  title="Aperçu Menu Public Mobile"
-                  className="w-full h-[540px] border-0"
+              <div className="mx-auto max-w-[390px] h-[540px] border-4 border-slate-900 dark:border-zinc-700 rounded-3xl overflow-y-auto bg-stone-50 shadow-xl">
+                <PublicMenuPage
+                  previewRestaurantSlug={currentRestaurant.username}
+                  previewTableNumber={selectedTable === 'general' ? null : selectedTable}
+                  embeddedPreview
                 />
               </div>
             </div>
