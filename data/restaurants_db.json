@@ -1,271 +1,271 @@
 {
   "accounts": [
     {
-      "updatedAt": "2026-12-11T17:23:28.139Z",
       "createdAt": "2026-12-11T17:23:05.467Z",
-      "receiptFooter": "Merci de votre visite à RAYAN ! À très bientôt.",
-      "restaurantName": "RAYAN",
-      "rejectionReason": null,
-      "email": "34FSFD@FFFD",
-      "brandColor": "yellow",
-      "address": "DFDSFDS",
-      "username": "rayan",
-      "currency": "DH",
-      "approvedAt": "2026-12-11T17:23:28.139Z",
-      "id": "rest-1797009785467",
-      "phone": "654654765",
       "submittedAt": "2026-12-11T17:23:05.467Z",
-      "ordersStockPin": "1212",
+      "approvedAt": "2026-12-11T17:23:28.139Z",
       "tagline": "Café & Restaurant Lounge",
+      "username": "rayan",
+      "id": "rest-1797009785467",
+      "receiptFooter": "Merci de votre visite à RAYAN ! À très bientôt.",
+      "status": "approved",
       "initials": "R",
-      "status": "approved",
-      "stockPin": "1212",
       "reportsPin": "4321",
-      "passwordPin": "1234"
-    },
-    {
+      "updatedAt": "2026-12-11T17:23:28.139Z",
+      "stockPin": "1212",
+      "ordersStockPin": "1212",
+      "email": "34FSFD@FFFD",
       "passwordPin": "1234",
-      "address": "Marrakech, Maroc",
-      "restaurantName": "Casa pizza",
+      "phone": "654654765",
       "brandColor": "yellow",
-      "stockPin": "1212",
-      "status": "approved",
-      "initials": "CP",
-      "phone": "0745419377",
-      "submittedAt": "2026-10-29T19:09:57.935Z",
-      "currency": "MAD",
-      "rejectionReason": null,
-      "username": "casa_pizza",
-      "createdAt": "2026-10-29T19:09:57.935Z",
-      "updatedAt": "2026-11-11T12:09:32.603Z",
-      "reportsPin": "4321",
-      "email": "casa_pizza@restaurant.com",
-      "id": "rest-1793300997935",
-      "ordersStockPin": "1212",
-      "approvedAt": "2026-11-10T23:49:20.489Z",
-      "tagline": "Café & Restaurant Lounge",
-      "receiptFooter": "Merci de votre visite à Casa pizza ! À très bientôt."
-    },
-    {
-      "updatedAt": "2026-11-11T11:58:46.595Z",
-      "createdAt": "2026-10-25T15:50:25.403Z",
-      "id": "rest-1792943425403",
-      "restaurantName": "ALLLOOOOOOLLLKKKJ",
-      "status": "approved",
-      "phone": "0773758982",
-      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
-      "brandColor": "yellow",
-      "username": "allloooooolllkkkj",
-      "email": "anasmanssor07@gmail.com",
-      "tagline": "Café & Restaurant Lounge",
-      "ordersStockPin": "1212",
+      "restaurantName": "RAYAN",
+      "address": "DFDSFDS",
       "currency": "DH",
-      "approvedAt": "2026-11-11T11:58:46.595Z",
-      "submittedAt": "2026-10-25T15:50:25.403Z",
-      "rejectionReason": null,
-      "receiptFooter": "Merci de votre visite à ALLLOOOOOOLLLKKKJ ! À très bientôt.",
-      "initials": "A",
-      "reportsPin": "4321",
-      "passwordPin": "3333",
-      "stockPin": "1212"
-    },
-    {
-      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
-      "status": "approved",
-      "brandColor": "yellow",
-      "receiptFooter": "Merci de votre visite à anasssss ! À très bientôt.",
-      "currency": "DH",
-      "passwordPin": "123456",
-      "submittedAt": "2026-10-25T15:46:26.945Z",
-      "id": "rest-1792943186945",
-      "stockPin": "1212",
-      "email": "anasmanssor07@gmail.com",
-      "initials": "A",
-      "restaurantName": "anasssss",
-      "phone": "0773758982",
-      "reportsPin": "4321",
-      "createdAt": "2026-10-25T15:46:26.945Z",
-      "updatedAt": "2026-10-25T15:46:59.118Z",
-      "approvedAt": "2026-10-25T15:46:59.118Z",
-      "ordersStockPin": "1212",
-      "username": "anasssss",
-      "tagline": "Café & Restaurant Lounge",
       "rejectionReason": null
     },
     {
-      "email": "anasmanssor07@gmail.com",
-      "initials": "I",
-      "approvedAt": "2026-10-25T14:57:18.472Z",
       "ordersStockPin": "1212",
-      "passwordPin": "1234",
-      "createdAt": "2026-10-25T14:55:35.030Z",
-      "updatedAt": "2026-10-25T14:57:18.472Z",
-      "stockPin": "1212",
-      "tagline": "Café & Restaurant Lounge",
-      "currency": "DH",
-      "submittedAt": "2026-10-25T14:55:35.030Z",
+      "initials": "CP",
+      "id": "rest-1793300997935",
+      "username": "casa_pizza",
+      "createdAt": "2026-10-29T19:09:57.935Z",
       "status": "approved",
-      "reportsPin": "4321",
-      "receiptFooter": "Merci de votre visite à ilii ! À très bientôt.",
-      "id": "rest-1792940135030",
-      "username": "ilii",
-      "restaurantName": "ilii",
-      "rejectionReason": null,
+      "restaurantName": "Casa pizza",
+      "tagline": "Café & Restaurant Lounge",
+      "passwordPin": "1234",
+      "approvedAt": "2026-11-10T23:49:20.489Z",
+      "email": "casa_pizza@restaurant.com",
+      "currency": "MAD",
+      "address": "Marrakech, Maroc",
+      "submittedAt": "2026-10-29T19:09:57.935Z",
+      "updatedAt": "2026-11-11T12:09:32.603Z",
       "brandColor": "yellow",
-      "phone": "0773758982",
-      "address": "HAY ADAG BOUMALNE DADES TINGHIR"
+      "stockPin": "1212",
+      "phone": "0745419377",
+      "receiptFooter": "Merci de votre visite à Casa pizza ! À très bientôt.",
+      "reportsPin": "4321",
+      "rejectionReason": null
     },
     {
-      "initials": "A",
-      "phone": "07737892",
-      "passwordPin": "12345",
+      "tagline": "Café & Restaurant Lounge",
+      "approvedAt": "2026-11-11T11:58:46.595Z",
+      "passwordPin": "3333",
+      "ordersStockPin": "1212",
+      "stockPin": "1212",
+      "updatedAt": "2026-11-11T11:58:46.595Z",
+      "currency": "DH",
+      "restaurantName": "ALLLOOOOOOLLLKKKJ",
+      "id": "rest-1792943425403",
       "rejectionReason": null,
+      "status": "approved",
+      "email": "anasmanssor07@gmail.com",
+      "reportsPin": "4321",
+      "brandColor": "yellow",
+      "receiptFooter": "Merci de votre visite à ALLLOOOOOOLLLKKKJ ! À très bientôt.",
+      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
+      "initials": "A",
+      "createdAt": "2026-10-25T15:50:25.403Z",
+      "submittedAt": "2026-10-25T15:50:25.403Z",
+      "username": "allloooooolllkkkj",
+      "phone": "0773758982"
+    },
+    {
+      "receiptFooter": "Merci de votre visite à anasssss ! À très bientôt.",
+      "rejectionReason": null,
+      "id": "rest-1792943186945",
+      "stockPin": "1212",
+      "status": "approved",
+      "submittedAt": "2026-10-25T15:46:26.945Z",
+      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
+      "approvedAt": "2026-10-25T15:46:59.118Z",
+      "createdAt": "2026-10-25T15:46:26.945Z",
+      "currency": "DH",
+      "brandColor": "yellow",
+      "email": "anasmanssor07@gmail.com",
+      "ordersStockPin": "1212",
+      "tagline": "Café & Restaurant Lounge",
+      "passwordPin": "123456",
+      "restaurantName": "anasssss",
+      "phone": "0773758982",
+      "updatedAt": "2026-10-25T15:46:59.118Z",
+      "reportsPin": "4321",
+      "initials": "A",
+      "username": "anasssss"
+    },
+    {
+      "reportsPin": "4321",
       "tagline": "Café & Restaurant Lounge",
       "status": "approved",
-      "receiptFooter": "Merci de votre visite à anassss ! À très bientôt.",
-      "id": "rest-1792940053464",
+      "passwordPin": "1234",
       "stockPin": "1212",
-      "createdAt": "2026-10-25T14:54:13.464Z",
-      "updatedAt": "2026-10-25T14:54:44.791Z",
+      "createdAt": "2026-10-25T14:55:35.030Z",
+      "email": "anasmanssor07@gmail.com",
+      "phone": "0773758982",
       "currency": "DH",
-      "restaurantName": "anassss",
       "brandColor": "yellow",
-      "submittedAt": "2026-10-25T14:54:13.464Z",
+      "rejectionReason": null,
+      "receiptFooter": "Merci de votre visite à ilii ! À très bientôt.",
+      "ordersStockPin": "1212",
+      "updatedAt": "2026-10-25T14:57:18.472Z",
+      "approvedAt": "2026-10-25T14:57:18.472Z",
+      "id": "rest-1792940135030",
+      "submittedAt": "2026-10-25T14:55:35.030Z",
+      "address": "HAY ADAG BOUMALNE DADES TINGHIR",
+      "restaurantName": "ilii",
+      "initials": "I",
+      "username": "ilii"
+    },
+    {
+      "status": "approved",
+      "ordersStockPin": "1212",
+      "stockPin": "1212",
+      "rejectionReason": null,
       "approvedAt": "2026-10-25T14:54:44.791Z",
-      "username": "anassss",
+      "submittedAt": "2026-10-25T14:54:13.464Z",
+      "phone": "07737892",
+      "tagline": "Café & Restaurant Lounge",
+      "restaurantName": "anassss",
+      "currency": "DH",
+      "updatedAt": "2026-10-25T14:54:44.791Z",
       "email": "SNDQK@DNSJDJ",
       "address": "MARAKE H",
       "reportsPin": "4321",
-      "ordersStockPin": "1212"
+      "receiptFooter": "Merci de votre visite à anassss ! À très bientôt.",
+      "initials": "A",
+      "passwordPin": "12345",
+      "createdAt": "2026-10-25T14:54:13.464Z",
+      "id": "rest-1792940053464",
+      "username": "anassss",
+      "brandColor": "yellow"
     },
     {
-      "restaurantName": "ANASS",
-      "createdAt": "2026-10-17T16:42:50.577Z",
-      "updatedAt": "2026-10-17T16:43:10.403Z",
-      "passwordPin": "0707",
-      "phone": "28219283",
-      "username": "anass",
-      "reportsPin": "4321",
-      "tagline": "Café & Restaurant Lounge",
-      "approvedAt": "2026-10-17T16:43:10.403Z",
-      "submittedAt": "2026-10-17T16:42:50.577Z",
-      "receiptFooter": "Merci de votre visite à ANASS ! À très bientôt.",
-      "brandColor": "yellow",
-      "initials": "A",
-      "stockPin": "1212",
-      "rejectionReason": null,
-      "ordersStockPin": "1212",
-      "currency": "DH",
+      "address": "SQJSQSKQ",
       "status": "approved",
-      "email": "SNSNQJJKQKQ@gmail.com",
+      "stockPin": "1212",
+      "passwordPin": "0707",
+      "brandColor": "yellow",
+      "currency": "DH",
+      "reportsPin": "4321",
+      "receiptFooter": "Merci de votre visite à ANASS ! À très bientôt.",
+      "rejectionReason": null,
+      "createdAt": "2026-10-17T16:42:50.577Z",
+      "phone": "28219283",
+      "ordersStockPin": "1212",
       "id": "rest-1792255370577",
-      "address": "SQJSQSKQ"
+      "initials": "A",
+      "updatedAt": "2026-10-17T16:43:10.403Z",
+      "email": "SNSNQJJKQKQ@gmail.com",
+      "tagline": "Café & Restaurant Lounge",
+      "username": "anass",
+      "submittedAt": "2026-10-17T16:42:50.577Z",
+      "restaurantName": "ANASS",
+      "approvedAt": "2026-10-17T16:43:10.403Z"
     },
     {
       "receiptFooter": "Merci de votre visite à Hhhhhh ! À très bientôt.",
-      "brandColor": "yellow",
-      "ordersStockPin": "1212",
-      "username": "hhhhhh",
-      "email": "anasmanssor07@gmail.com",
       "createdAt": "2026-09-03T22:41:52.605Z",
-      "updatedAt": "2026-09-03T22:42:17.412Z",
-      "address": "Boumljvh",
+      "username": "hhhhhh",
       "initials": "H",
-      "tagline": "Café & Restaurant Lounge",
-      "stockPin": "1212",
-      "reportsPin": "4321",
-      "passwordPin": "66666",
-      "restaurantName": "Hhhhhh",
-      "id": "rest-1788475312605",
-      "currency": "DH",
-      "approvedAt": "2026-09-03T22:42:17.412Z",
       "submittedAt": "2026-09-03T22:41:52.605Z",
       "status": "approved",
-      "phone": "68888844"
+      "approvedAt": "2026-09-03T22:42:17.412Z",
+      "address": "Boumljvh",
+      "restaurantName": "Hhhhhh",
+      "updatedAt": "2026-09-03T22:42:17.412Z",
+      "brandColor": "yellow",
+      "passwordPin": "66666",
+      "tagline": "Café & Restaurant Lounge",
+      "currency": "DH",
+      "email": "anasmanssor07@gmail.com",
+      "ordersStockPin": "1212",
+      "reportsPin": "4321",
+      "stockPin": "1212",
+      "phone": "68888844",
+      "id": "rest-1788475312605"
     },
     {
+      "tagline": "Café & Restaurant Lounge",
+      "passwordPin": "6666",
       "ordersStockPin": "1212",
       "stockPin": "1212",
-      "passwordPin": "6666",
-      "email": "anasmanssor07@gmail.com",
+      "updatedAt": "2026-09-03T14:38:39.261Z",
+      "currency": "DH",
+      "restaurantName": "Hhhj",
+      "id": "rest-1788446319261",
+      "status": "pending",
       "reportsPin": "4321",
+      "email": "anasmanssor07@gmail.com",
+      "receiptFooter": "Merci de votre visite à Hhhj ! À très bientôt.",
+      "brandColor": "yellow",
       "address": "Dhdjdj",
       "initials": "H",
-      "status": "pending",
-      "currency": "DH",
-      "submittedAt": "2026-09-03T14:38:39.261Z",
-      "brandColor": "yellow",
-      "username": "hhhj",
-      "receiptFooter": "Merci de votre visite à Hhhj ! À très bientôt.",
-      "restaurantName": "Hhhj",
       "createdAt": "2026-09-03T14:38:39.261Z",
-      "updatedAt": "2026-09-03T14:38:39.261Z",
-      "id": "rest-1788446319261",
-      "tagline": "Café & Restaurant Lounge",
+      "submittedAt": "2026-09-03T14:38:39.261Z",
+      "username": "hhhj",
       "phone": "1717182"
     },
     {
-      "receiptFooter": "Merci de votre visite à EZZAE ! À très bientôt.",
-      "username": "ezzae",
-      "id": "rest-1788443078044",
-      "submittedAt": "2026-09-03T13:44:38.044Z",
       "email": "anasmanssor07@gmail.com",
       "passwordPin": "1222",
-      "reportsPin": "4321",
-      "address": "TDTDJJFGFFFFFFFFF",
-      "ordersStockPin": "1212",
-      "initials": "E",
-      "tagline": "Café & Restaurant Lounge",
-      "stockPin": "1212",
-      "currency": "DH",
       "brandColor": "yellow",
-      "restaurantName": "EZZAE",
-      "status": "pending",
+      "currency": "DH",
+      "reportsPin": "4321",
+      "stockPin": "1212",
+      "updatedAt": "2026-09-03T13:44:38.044Z",
       "phone": "22132",
-      "createdAt": "2026-09-03T13:44:38.044Z",
-      "updatedAt": "2026-09-03T13:44:38.044Z"
-    },
-    {
-      "id": "rest-1788442933712",
-      "brandColor": "yellow",
-      "email": "anasmanssor07@gmail.com",
-      "passwordPin": "1555",
-      "currency": "DH",
-      "stockPin": "1212",
-      "submittedAt": "2026-09-03T13:42:13.712Z",
-      "restaurantName": "casa",
-      "tagline": "Café & Restaurant Lounge",
-      "initials": "C",
-      "updatedAt": "2026-09-03T13:42:13.712Z",
-      "createdAt": "2026-09-03T13:42:13.712Z",
-      "reportsPin": "4321",
-      "address": "ZJEZAJ",
+      "address": "TDTDJJFGFFFFFFFFF",
+      "username": "ezzae",
       "ordersStockPin": "1212",
-      "username": "casa",
-      "phone": "3423211",
+      "id": "rest-1788443078044",
+      "tagline": "Café & Restaurant Lounge",
+      "initials": "E",
+      "createdAt": "2026-09-03T13:44:38.044Z",
+      "receiptFooter": "Merci de votre visite à EZZAE ! À très bientôt.",
+      "submittedAt": "2026-09-03T13:44:38.044Z",
       "status": "pending",
-      "receiptFooter": "Merci de votre visite à casa ! À très bientôt."
+      "restaurantName": "EZZAE"
     },
     {
-      "address": "PORTES DES POSTES ",
+      "submittedAt": "2026-09-03T13:42:13.712Z",
+      "initials": "C",
+      "username": "casa",
+      "brandColor": "yellow",
+      "createdAt": "2026-09-03T13:42:13.712Z",
+      "status": "pending",
+      "tagline": "Café & Restaurant Lounge",
+      "receiptFooter": "Merci de votre visite à casa ! À très bientôt.",
+      "reportsPin": "4321",
+      "ordersStockPin": "1212",
+      "email": "anasmanssor07@gmail.com",
+      "currency": "DH",
+      "address": "ZJEZAJ",
+      "updatedAt": "2026-09-03T13:42:13.712Z",
+      "id": "rest-1788442933712",
+      "stockPin": "1212",
+      "restaurantName": "casa",
+      "phone": "3423211",
+      "passwordPin": "1555"
+    },
+    {
       "status": "approved",
-      "passwordPin": "4567",
       "reportsPin": "4321",
       "currency": "DH",
-      "id": "rest-1788442071236",
-      "approvedAt": "2026-09-03T13:28:24.573Z",
-      "stockPin": "1212",
-      "email": "anasmanssor07@gmail.com",
-      "submittedAt": "2026-09-03T13:27:51.236Z",
-      "restaurantName": "CASA'S PIZZA",
-      "initials": "CP",
-      "receiptFooter": "Merci de votre visite à CASA'S PIZZA ! À très bientôt.",
-      "brandColor": "yellow",
       "phone": "0773758982",
-      "createdAt": "2026-09-03T13:27:51.236Z",
       "updatedAt": "2026-09-03T13:28:24.573Z",
-      "username": "casa_s_pizza",
+      "id": "rest-1788442071236",
+      "passwordPin": "4567",
+      "address": "PORTES DES POSTES ",
+      "brandColor": "yellow",
+      "email": "anasmanssor07@gmail.com",
+      "stockPin": "1212",
       "tagline": "Café & Restaurant Lounge",
+      "receiptFooter": "Merci de votre visite à CASA'S PIZZA ! À très bientôt.",
+      "createdAt": "2026-09-03T13:27:51.236Z",
+      "initials": "CP",
+      "approvedAt": "2026-09-03T13:28:24.573Z",
+      "submittedAt": "2026-09-03T13:27:51.236Z",
+      "username": "casa_s_pizza",
+      "restaurantName": "CASA'S PIZZA",
       "ordersStockPin": "1212"
     }
   ],
@@ -5089,1027 +5089,1060 @@
     "rayan": {
       "menuItems": [
         {
-          "price": 45,
-          "id": "pd-1",
-          "description": "Viennoiseries, cake, soupe, boisson chaude, eau 33cl, pain traditionnel, jus d'orange/banane/carotte",
           "name": "Petit Déjeuner Express",
+          "description": "Viennoiseries, cake, soupe, boisson chaude, eau 33cl, pain traditionnel, jus d'orange/banane/carotte",
           "category": "Petit Déjeuner",
+          "id": "pd-1",
+          "price": 45,
           "isAvailable": true
         },
         {
+          "name": "Petit Déjeuner Fassi",
+          "isChefSpecial": true,
+          "description": "Tagine œuf au khlii, baghrir, batboute, olives, miel, beurre, confiture, yaourt, boisson chaude, soupe, eau",
+          "category": "Petit Déjeuner",
           "isAvailable": true,
           "price": 75,
-          "isChefSpecial": true,
-          "category": "Petit Déjeuner",
-          "description": "Tagine œuf au khlii, baghrir, batboute, olives, miel, beurre, confiture, yaourt, boisson chaude, soupe, eau",
-          "name": "Petit Déjeuner Fassi",
           "id": "pd-2"
         },
         {
           "description": "Msemen, baghrir, batboute, harcha, omelette fromage/nature, amlou, jben, huile d'olive, boisson chaude, soupe",
-          "category": "Petit Déjeuner",
           "isChefSpecial": true,
+          "price": 79,
           "id": "pd-3",
           "name": "Petit Déjeuner Marrakchi",
-          "isAvailable": true,
-          "price": 79
+          "category": "Petit Déjeuner",
+          "isAvailable": true
         },
         {
           "id": "pd-4",
-          "isAvailable": true,
           "category": "Petit Déjeuner",
-          "price": 89,
+          "isAvailable": true,
           "name": "Petit Déjeuner Healthy",
+          "price": 89,
           "description": "Toast fromage blanc & avocat, toast omelette, jus detox, granola fruits rouges yaourt, salade fruits, boisson chaude"
         },
         {
-          "isAvailable": true,
+          "price": 99,
+          "category": "Petit Déjeuner",
           "description": "Salade variée, omelette tomate & charcuterie, assiette fromage, merguez, miel, jben, boisson chaude, eau",
           "id": "pd-5",
           "name": "Petit Déjeuner Turkish",
-          "category": "Petit Déjeuner",
-          "price": 99
-        },
-        {
-          "price": 119,
-          "id": "pd-6",
-          "isAvailable": true,
-          "name": "Petit Déjeuner 6ème",
-          "description": "Omelette, toast fromage, soupe, yaourt, cake, viennoiseries, miel, jben, olives, huile d'olive, jus d'orange",
-          "isChefSpecial": true,
-          "category": "Petit Déjeuner"
-        },
-        {
-          "category": "Petit Déjeuner",
-          "name": "Petit Déjeuner Américain",
-          "isAvailable": true,
-          "price": 100,
-          "description": "Omelette champignon, saucisse, charcuterie, salade fruits grand, pain cake Nutella (Banane, Kiwi), jus",
-          "id": "pd-7"
-        },
-        {
-          "description": "Mini crêpe Nutella ou miel, pain cake, mini jus d'orange/banane, boisson chaude",
-          "id": "pd-8",
-          "price": 39,
-          "category": "Petit Déjeuner",
-          "name": "Petit Déjeuner Kids",
           "isAvailable": true
         },
         {
-          "description": "Poêlon traditionnel aux crevettes à l'ail et épices",
-          "id": "alc-1",
           "isAvailable": true,
-          "price": 59,
-          "name": "M'qila Crevettes",
-          "category": "A La Carte"
+          "name": "Petit Déjeuner 6ème",
+          "isChefSpecial": true,
+          "category": "Petit Déjeuner",
+          "description": "Omelette, toast fromage, soupe, yaourt, cake, viennoiseries, miel, jben, olives, huile d'olive, jus d'orange",
+          "price": 119,
+          "id": "pd-6"
         },
         {
-          "id": "alc-2",
+          "id": "pd-7",
+          "isAvailable": true,
+          "price": 100,
+          "name": "Petit Déjeuner Américain",
+          "category": "Petit Déjeuner",
+          "description": "Omelette champignon, saucisse, charcuterie, salade fruits grand, pain cake Nutella (Banane, Kiwi), jus"
+        },
+        {
+          "category": "Petit Déjeuner",
+          "isAvailable": true,
+          "price": 39,
+          "description": "Mini crêpe Nutella ou miel, pain cake, mini jus d'orange/banane, boisson chaude",
+          "id": "pd-8",
+          "name": "Petit Déjeuner Kids"
+        },
+        {
+          "price": 59,
+          "description": "Poêlon traditionnel aux crevettes à l'ail et épices",
+          "id": "alc-1",
+          "category": "A La Carte",
+          "name": "M'qila Crevettes",
+          "isAvailable": true
+        },
+        {
           "price": 65,
+          "category": "A La Carte",
           "description": "Poêlon traditionnel mixte crevettes et calamars",
           "isAvailable": true,
-          "category": "A La Carte",
+          "id": "alc-2",
           "name": "M'qila Mixte"
         },
         {
+          "isAvailable": true,
           "name": "M'qila Royale",
-          "description": "Poêlon royal aux fruits de mer et sauce tomates épicée",
           "category": "A La Carte",
           "id": "alc-3",
-          "price": 75,
-          "isAvailable": true
+          "description": "Poêlon royal aux fruits de mer et sauce tomates épicée",
+          "price": 75
         },
         {
-          "category": "A La Carte",
-          "description": "Omelette traditionnelle à la viande séchée confite (Khlii)",
-          "price": 35,
           "isAvailable": true,
+          "price": 35,
+          "name": "Omelette au Khlii",
           "id": "alc-4",
-          "name": "Omelette au Khlii"
+          "description": "Omelette traditionnelle à la viande séchée confite (Khlii)",
+          "category": "A La Carte"
         },
         {
-          "price": 35,
-          "description": "Omelette crémeuse au fromage fondant",
-          "name": "Omelette au Fromage",
           "id": "alc-5",
+          "name": "Omelette au Fromage",
           "isAvailable": true,
-          "category": "A La Carte"
+          "price": 35,
+          "category": "A La Carte",
+          "description": "Omelette crémeuse au fromage fondant"
         },
         {
           "description": "Omelette garnie aux champignons frais sautés",
           "category": "A La Carte",
-          "name": "Omelette aux Champignons",
           "id": "alc-6",
+          "name": "Omelette aux Champignons",
           "price": 35,
           "isAvailable": true
         },
         {
           "description": "Msamen, Harcha, Batbout, Baghrir servis avec miel et beurre",
           "name": "Assiette Marocaine",
-          "category": "A La Carte",
-          "price": 30,
+          "id": "alc-7",
           "isAvailable": true,
-          "id": "alc-7"
+          "category": "A La Carte",
+          "price": 30
         },
         {
-          "isAvailable": true,
+          "name": "Croque Monsieur",
           "category": "A La Carte",
-          "description": "Pain de mie, jambon de dinde, fromage fondu et béchamel",
-          "price": 60,
           "id": "alc-8",
-          "name": "Croque Monsieur"
+          "isAvailable": true,
+          "price": 60,
+          "description": "Pain de mie, jambon de dinde, fromage fondu et béchamel"
         },
         {
-          "description": "Croque Monsieur surmonté d'un œuf au plat au jaune coulant",
-          "category": "A La Carte",
           "name": "Croque Madame",
-          "id": "alc-9",
           "price": 65,
-          "isAvailable": true
+          "isAvailable": true,
+          "description": "Croque Monsieur surmonté d'un œuf au plat au jaune coulant",
+          "id": "alc-9",
+          "category": "A La Carte"
         },
         {
-          "id": "ent-1",
+          "isAvailable": true,
           "name": "Salade Avocat aux Crevettes",
-          "price": 95,
-          "isAvailable": true,
+          "category": "Entrées",
+          "id": "ent-1",
           "description": "Avocat, crevettes roses, parmesan frais et roquette",
-          "category": "Entrées"
+          "price": 95
         },
         {
-          "id": "ent-2",
-          "description": "Œufs de caille, croutons, parmesan, anchois, poulet pané croquant",
-          "price": 70,
-          "isAvailable": true,
           "name": "Salade César au Poulet",
-          "category": "Entrées"
+          "description": "Œufs de caille, croutons, parmesan, anchois, poulet pané croquant",
+          "category": "Entrées",
+          "price": 70,
+          "id": "ent-2",
+          "isAvailable": true
         },
         {
           "isAvailable": true,
           "name": "Salade César aux Gambas",
-          "category": "Entrées",
           "id": "ent-3",
-          "price": 90,
-          "description": "Gambas grillées, œufs de caille, parmesan, croutons et sauce César"
+          "description": "Gambas grillées, œufs de caille, parmesan, croutons et sauce César",
+          "category": "Entrées",
+          "price": 90
         },
         {
-          "isAvailable": true,
-          "isChefSpecial": true,
-          "id": "ent-4",
-          "name": "Salade 6ème Signature",
           "category": "Entrées",
           "description": "Laitue iceberg, crevettes, moules, calamars, surimi, ananas, mangue, vinaigrette mangue",
-          "price": 99
-        },
-        {
-          "description": "Toasts de fromage de chèvre chaud, miel, chutney de figue",
-          "price": 90,
-          "name": "Salade Chèvre Chaud",
-          "isAvailable": true,
-          "category": "Entrées",
-          "id": "ent-5"
-        },
-        {
-          "isAvailable": true,
-          "price": 80,
-          "id": "ent-6",
-          "name": "Crevettes Pilpil au Provençale",
-          "category": "Entrées",
-          "description": "Crevettes sautées à l'huile d'olive, ail, persil et piment doux"
-        },
-        {
-          "description": "Velouté riche de poissons de roche avec rouille et croutons",
-          "price": 85,
-          "id": "ent-7",
-          "category": "Entrées",
-          "name": "Soupe de Poisson",
+          "name": "Salade 6ème Signature",
+          "price": 99,
+          "isChefSpecial": true,
+          "id": "ent-4",
           "isAvailable": true
         },
         {
-          "price": 85,
-          "category": "Pâtes",
           "isAvailable": true,
-          "name": "Pâtes Poulet et Champignons Sauce Alfredo",
+          "price": 90,
+          "category": "Entrées",
+          "id": "ent-5",
+          "name": "Salade Chèvre Chaud",
+          "description": "Toasts de fromage de chèvre chaud, miel, chutney de figue"
+        },
+        {
+          "isAvailable": true,
+          "name": "Crevettes Pilpil au Provençale",
+          "price": 80,
+          "category": "Entrées",
+          "description": "Crevettes sautées à l'huile d'olive, ail, persil et piment doux",
+          "id": "ent-6"
+        },
+        {
+          "isAvailable": true,
+          "name": "Soupe de Poisson",
+          "description": "Velouté riche de poissons de roche avec rouille et croutons",
+          "category": "Entrées",
+          "price": 85,
+          "id": "ent-7"
+        },
+        {
           "id": "pat-1",
+          "isAvailable": true,
+          "price": 85,
+          "name": "Pâtes Poulet et Champignons Sauce Alfredo",
+          "category": "Pâtes",
           "description": "Pâtes fraîches, émincé de poulet, champignons et sauce crémeuse Alfredo"
         },
         {
-          "category": "Pâtes",
-          "price": 70,
-          "id": "pat-2",
           "isAvailable": true,
+          "price": 70,
           "description": "Spaghetti sauce tomate mijotée à la viande hachée de bœuf et basilic",
+          "id": "pat-2",
+          "category": "Pâtes",
           "name": "Spaghetti Bolognaise"
         },
         {
-          "isAvailable": true,
+          "isChefSpecial": true,
+          "description": "Spaghetti à l'encre de seiche, crevettes, calamars, bisque de crustacés",
+          "id": "pat-3",
+          "price": 120,
           "name": "Spaghetti Noir aux Fruits de Mer",
           "category": "Pâtes",
-          "price": 120,
-          "id": "pat-3",
-          "description": "Spaghetti à l'encre de seiche, crevettes, calamars, bisque de crustacés",
-          "isChefSpecial": true
+          "isAvailable": true
         },
         {
+          "category": "Pâtes",
           "id": "pat-4",
           "isAvailable": true,
-          "category": "Pâtes",
           "name": "Tagliatelle aux Deux Saumons",
           "price": 95,
           "description": "Tagliatelles au saumon frais et saumon fumé à la crème fraîche"
         },
         {
           "description": "Penne gratinées au bleu, parmesan, mozzarella et edam",
-          "price": 85,
           "name": "Penne 4 Fromages au Four",
-          "category": "Pâtes",
           "id": "pat-5",
-          "isAvailable": true
+          "category": "Pâtes",
+          "isAvailable": true,
+          "price": 85
         },
         {
           "description": "Pâtes sauce blanche crémeuse garnies de crevettes et moules",
           "id": "pat-6",
-          "name": "Pâtes aux Fruits de Mer",
           "price": 99,
           "category": "Pâtes",
+          "isAvailable": true,
+          "name": "Pâtes aux Fruits de Mer"
+        },
+        {
+          "price": 95,
+          "category": "Le Coin Marocain",
+          "id": "mar-1",
+          "description": "Poulet fermier mijoté, olives meslala, citron confit et frites",
+          "name": "Tagine de Poulet au Citron Confit",
           "isAvailable": true
         },
         {
-          "id": "mar-1",
-          "isAvailable": true,
-          "price": 95,
-          "description": "Poulet fermier mijoté, olives meslala, citron confit et frites",
-          "category": "Le Coin Marocain",
-          "name": "Tagine de Poulet au Citron Confit"
-        },
-        {
-          "id": "mar-2",
-          "description": "Bœuf fondant, pruneaux caramélisés, amandes grillées, œufs de caille, abricots",
           "name": "Tagine de Bœuf aux Pruneaux",
           "isChefSpecial": true,
+          "category": "Le Coin Marocain",
+          "description": "Bœuf fondant, pruneaux caramélisés, amandes grillées, œufs de caille, abricots",
           "isAvailable": true,
           "price": 105,
-          "category": "Le Coin Marocain"
+          "id": "mar-2"
         },
         {
-          "isAvailable": true,
-          "category": "Le Coin Marocain",
-          "description": "Authentique Tangia marrakchie cuite lentement à la cendre du four traditionnel",
-          "name": "Tangia Marrakchia",
           "price": 119,
-          "isChefSpecial": true,
-          "id": "mar-3"
-        },
-        {
-          "isAvailable": true,
+          "id": "mar-3",
           "category": "Le Coin Marocain",
-          "name": "Méchoui d'Agneau",
-          "id": "mar-4",
-          "price": 159,
-          "description": "Epaule d'agneau rôti aux épices douces servie avec légumes grillés et cumin"
+          "isAvailable": true,
+          "isChefSpecial": true,
+          "name": "Tangia Marrakchia",
+          "description": "Authentique Tangia marrakchie cuite lentement à la cendre du four traditionnel"
         },
         {
-          "category": "Plats",
-          "isAvailable": true,
-          "id": "plt-1",
+          "price": 159,
+          "id": "mar-4",
+          "description": "Epaule d'agneau rôti aux épices douces servie avec légumes grillés et cumin",
+          "name": "Méchoui d'Agneau",
+          "category": "Le Coin Marocain",
+          "isAvailable": true
+        },
+        {
           "description": "Filet tendron de bœuf grillé, purée maison, asperges grillées, sauce au choix",
-          "name": "Filet de Bœuf",
+          "category": "Plats",
           "price": 195,
           "options": [
             "Sauce Poivre",
             "Sauce Champignon",
             "Sauce Roquefort"
-          ]
+          ],
+          "id": "plt-1",
+          "isAvailable": true,
+          "name": "Filet de Bœuf"
         },
         {
-          "price": 160,
+          "description": "Entrecôte (250g), frites dorées et asperges grillées",
           "id": "plt-2",
-          "isAvailable": true,
-          "name": "Entrecôte Grillée",
           "category": "Plats",
-          "description": "Entrecôte (250g), frites dorées et asperges grillées"
+          "isAvailable": true,
+          "price": 160,
+          "name": "Entrecôte Grillée"
         },
         {
           "description": "Pavé de saumon atlantique, sauce tartare, riz parfumé, légumes sautés",
-          "id": "plt-3",
-          "price": 195,
           "name": "Pavé de Saumon Grillé",
+          "category": "Plats",
           "isAvailable": true,
-          "category": "Plats"
+          "id": "plt-3",
+          "price": 195
         },
         {
-          "isAvailable": true,
-          "price": 210,
-          "id": "plt-4",
-          "name": "Mariage de Poisson",
-          "category": "Plats",
+          "isChefSpecial": true,
           "description": "Pavé de saumon, dorade, espadon, sauce crevettes, légumes sautés & purée",
-          "isChefSpecial": true
-        },
-        {
-          "name": "Émincé de Poulet Sauce Champignon",
-          "id": "plt-5",
+          "name": "Mariage de Poisson",
+          "id": "plt-4",
           "isAvailable": true,
-          "price": 95,
           "category": "Plats",
-          "description": "Tendres morceaux de poulet nappés de sauce crème et champignons"
+          "price": 210
         },
         {
+          "price": 95,
+          "description": "Tendres morceaux de poulet nappés de sauce crème et champignons",
+          "id": "plt-5",
+          "category": "Plats",
+          "name": "Émincé de Poulet Sauce Champignon",
+          "isAvailable": true
+        },
+        {
+          "price": 105,
           "isAvailable": true,
           "name": "Émincé de Bœuf Sauce Champignon",
           "category": "Plats",
-          "price": 105,
-          "description": "Émincé de filet de bœuf poêlé avec sauce aux champignons forestiers",
-          "id": "plt-6"
+          "id": "plt-6",
+          "description": "Émincé de filet de bœuf poêlé avec sauce aux champignons forestiers"
         },
         {
-          "isAvailable": true,
-          "id": "plt-7",
           "category": "Plats",
           "description": "Escalope panée gratinée au fromage, servie avec penne champignon à la crème",
           "price": 90,
-          "name": "Escalope de Poulet Milanaise"
+          "name": "Escalope de Poulet Milanaise",
+          "id": "plt-7",
+          "isAvailable": true
         },
         {
-          "name": "Poulet Mexicain",
+          "isAvailable": true,
+          "category": "Plats",
           "id": "plt-8",
           "description": "Poulet épicé mexicain, riz oriental, légumes sautés et sauce champignon",
-          "category": "Plats",
-          "isAvailable": true,
-          "price": 90
+          "price": 90,
+          "name": "Poulet Mexicain"
         },
         {
+          "isAvailable": true,
           "options": [
             "Frites",
             "Riz basmati",
             "Légumes sautés",
             "Purée de pommes de terre"
           ],
+          "category": "Plats",
           "id": "plt-9",
-          "price": 129,
-          "description": "Demi poulet mariné aux herbes et grillé au feu de bois avec 2 accompagnements",
           "name": "½ Poulet Grillé",
-          "isAvailable": true,
-          "category": "Plats"
+          "price": 129,
+          "description": "Demi poulet mariné aux herbes et grillé au feu de bois avec 2 accompagnements"
         },
         {
-          "price": 89,
-          "category": "Brochettes",
-          "isAvailable": true,
+          "name": "Brochettes de Poulet",
           "description": "Servies avec garniture au choix et sauce champignon",
           "id": "bro-1",
-          "options": [
-            "Riz basmati",
-            "Frites",
-            "Légumes",
-            "Purée"
-          ],
-          "name": "Brochettes de Poulet"
-        },
-        {
-          "price": 109,
-          "name": "Brochettes de Viande Hachée",
-          "options": [
-            "Riz basmati",
-            "Frites",
-            "Légumes",
-            "Purée"
-          ],
-          "isAvailable": true,
-          "description": "Kefta hachée épicée, garniture au choix et sauce champignon",
           "category": "Brochettes",
-          "id": "bro-2"
-        },
-        {
-          "name": "Brochettes Mixtes Grill",
-          "id": "bro-3",
-          "isAvailable": true,
-          "price": 129,
-          "description": "Poulet, viande hachée kefta et merguez grillées avec garniture",
           "options": [
             "Riz basmati",
             "Frites",
             "Légumes",
             "Purée"
           ],
-          "category": "Brochettes"
-        },
-        {
-          "name": "Brochettes 6ème Prestige",
-          "price": 169,
-          "id": "bro-4",
-          "isAvailable": true,
-          "category": "Brochettes",
-          "description": "Mélange d'espadon, saumon et crevettes grises, sauce tartare, riz basmati & légumes",
-          "isChefSpecial": true
-        },
-        {
-          "isAvailable": true,
-          "price": 170,
-          "id": "bro-5",
-          "description": "Brochettes de saumon grillé avec deux garnitures au choix",
-          "options": [
-            "Riz basmati",
-            "Frites",
-            "Légumes",
-            "Purée"
-          ],
-          "name": "Brochettes de Saumon",
-          "category": "Brochettes"
-        },
-        {
-          "options": [
-            "Riz basmati",
-            "Frites",
-            "Légumes",
-            "Purée"
-          ],
-          "category": "Brochettes",
-          "name": "Brochettes d'Espadon",
-          "price": 159,
-          "description": "Espadon mariné grillé avec deux garnitures au choix",
-          "isAvailable": true,
-          "id": "bro-6"
-        },
-        {
-          "isAvailable": true,
-          "description": "Orange marocaine fraîchement pressée",
-          "category": "Jus & Cocktails",
-          "name": "Jus d'Orange Frais",
-          "price": 35,
-          "id": "jus-1"
-        },
-        {
-          "description": "Citronnade fraîche infusée aux feuilles de menthe",
-          "price": 35,
-          "id": "jus-2",
-          "name": "Jus de Citron / Menthe",
-          "category": "Jus & Cocktails",
+          "price": 89,
           "isAvailable": true
         },
         {
-          "description": "Avocat onctueux au lait et touche de fleur d'oranger",
+          "isAvailable": true,
+          "options": [
+            "Riz basmati",
+            "Frites",
+            "Légumes",
+            "Purée"
+          ],
+          "name": "Brochettes de Viande Hachée",
+          "category": "Brochettes",
+          "id": "bro-2",
+          "description": "Kefta hachée épicée, garniture au choix et sauce champignon",
+          "price": 109
+        },
+        {
+          "category": "Brochettes",
+          "name": "Brochettes Mixtes Grill",
+          "isAvailable": true,
+          "price": 129,
+          "options": [
+            "Riz basmati",
+            "Frites",
+            "Légumes",
+            "Purée"
+          ],
+          "description": "Poulet, viande hachée kefta et merguez grillées avec garniture",
+          "id": "bro-3"
+        },
+        {
+          "id": "bro-4",
+          "description": "Mélange d'espadon, saumon et crevettes grises, sauce tartare, riz basmati & légumes",
+          "price": 169,
+          "name": "Brochettes 6ème Prestige",
+          "isChefSpecial": true,
+          "category": "Brochettes",
+          "isAvailable": true
+        },
+        {
+          "description": "Brochettes de saumon grillé avec deux garnitures au choix",
+          "id": "bro-5",
+          "price": 170,
+          "isAvailable": true,
+          "options": [
+            "Riz basmati",
+            "Frites",
+            "Légumes",
+            "Purée"
+          ],
+          "category": "Brochettes",
+          "name": "Brochettes de Saumon"
+        },
+        {
+          "name": "Brochettes d'Espadon",
+          "options": [
+            "Riz basmati",
+            "Frites",
+            "Légumes",
+            "Purée"
+          ],
+          "description": "Espadon mariné grillé avec deux garnitures au choix",
+          "category": "Brochettes",
+          "price": 159,
+          "id": "bro-6",
+          "isAvailable": true
+        },
+        {
+          "id": "jus-1",
+          "description": "Orange marocaine fraîchement pressée",
+          "name": "Jus d'Orange Frais",
+          "price": 35,
+          "isAvailable": true,
+          "category": "Jus & Cocktails"
+        },
+        {
+          "name": "Jus de Citron / Menthe",
+          "description": "Citronnade fraîche infusée aux feuilles de menthe",
+          "category": "Jus & Cocktails",
+          "price": 35,
+          "isAvailable": true,
+          "id": "jus-2"
+        },
+        {
+          "isAvailable": true,
+          "price": 49,
+          "category": "Jus & Cocktails",
           "id": "jus-3",
-          "category": "Jus & Cocktails",
-          "name": "Jus d'Avocat",
-          "isAvailable": true,
-          "price": 49
+          "description": "Avocat onctueux au lait et touche de fleur d'oranger",
+          "name": "Jus d'Avocat"
         },
         {
-          "price": 55,
-          "isAvailable": true,
+          "category": "Jus & Cocktails",
           "id": "jus-4",
-          "name": "Avocat Fruits Secs",
-          "category": "Jus & Cocktails",
-          "description": "Jus d'avocat riche garni d'amandes, dattes, noix et miel"
+          "isAvailable": true,
+          "price": 55,
+          "description": "Jus d'avocat riche garni d'amandes, dattes, noix et miel",
+          "name": "Avocat Fruits Secs"
         },
         {
-          "isAvailable": true,
           "id": "jus-5",
           "price": 49,
           "category": "Jus & Cocktails",
           "description": "Citron vert, menthe fraîche, sucre de canne et eau gazeuse",
-          "name": "Mojito Sans Alcool"
+          "name": "Mojito Sans Alcool",
+          "isAvailable": true
         },
         {
-          "description": "Ananas, lait de coco, jus d'orange",
-          "isAvailable": true,
-          "name": "Pina Colada",
           "id": "cok-1",
-          "category": "Jus & Cocktails",
-          "price": 55
+          "description": "Ananas, lait de coco, jus d'orange",
+          "price": 55,
+          "name": "Pina Colada",
+          "isAvailable": true,
+          "category": "Jus & Cocktails"
         },
         {
-          "description": "Avocat, fruits secs, miel, caramel",
-          "category": "Jus & Cocktails",
-          "name": "Top Energie",
-          "isAvailable": true,
+          "price": 60,
           "id": "cok-2",
-          "price": 60
+          "isAvailable": true,
+          "name": "Top Energie",
+          "category": "Jus & Cocktails",
+          "description": "Avocat, fruits secs, miel, caramel"
         },
         {
-          "isAvailable": true,
           "name": "6ème Cocktail Signature",
+          "isAvailable": true,
+          "description": "Ananas, mangue, papaye, pêche, boule de glace fraise, crème chantilly",
+          "isChefSpecial": true,
           "id": "cok-3",
           "price": 79,
-          "isChefSpecial": true,
-          "description": "Ananas, mangue, papaye, pêche, boule de glace fraise, crème chantilly",
           "category": "Jus & Cocktails"
         },
         {
           "isAvailable": true,
+          "category": "Desserts & Glaces",
           "name": "Fondant Chocolat avec Glace",
-          "id": "des-1",
           "price": 70,
           "description": "Fondant au chocolat cœur coulant servi avec une boule de glace vanille",
-          "category": "Desserts & Glaces"
+          "id": "des-1"
         },
         {
+          "id": "des-2",
           "isAvailable": true,
-          "name": "Tiramisu Maison",
-          "price": 45,
-          "category": "Desserts & Glaces",
           "description": "Biscuits imbibés d'espresso et mousse mascarpone saupoudrée de cacao",
-          "id": "des-2"
-        },
-        {
-          "description": "Crème onctueuse à la vanille bourbon avec coulis de fruits rouges",
           "category": "Desserts & Glaces",
-          "name": "Panna Cotta Vanille",
-          "id": "des-3",
-          "price": 49,
-          "isAvailable": true
+          "price": 45,
+          "name": "Tiramisu Maison"
         },
         {
-          "id": "glc-1",
+          "category": "Desserts & Glaces",
+          "description": "Crème onctueuse à la vanille bourbon avec coulis de fruits rouges",
+          "id": "des-3",
           "isAvailable": true,
+          "price": 49,
+          "name": "Panna Cotta Vanille"
+        },
+        {
           "name": "Coupe Chocobreak",
           "description": "Glace chocolat, éclats de KitKat, coulis chocolat noir, crème chantilly",
+          "id": "glc-1",
+          "price": 65,
           "category": "Desserts & Glaces",
-          "price": 65
+          "isAvailable": true
         },
         {
-          "name": "Oreo Delight",
-          "price": 60,
+          "isAvailable": true,
+          "category": "Desserts & Glaces",
           "id": "glc-2",
-          "category": "Desserts & Glaces",
+          "name": "Oreo Delight",
           "description": "Glace vanille, morceaux d'Oreo, sauce caramel, noix concassées",
-          "isAvailable": true
-        },
-        {
-          "price": 72,
-          "description": "Glace vanille, KitKat, Oreo, coulis de caramel, noix de coco râpée",
-          "id": "glc-3",
-          "isAvailable": true,
-          "category": "Desserts & Glaces",
-          "name": "Dreamy Delight"
-        },
-        {
-          "price": 24,
-          "id": "caf-1",
-          "description": "Café riche 100% arabica",
-          "name": "Espresso",
-          "category": "Cafés & Boissons",
-          "isAvailable": true
-        },
-        {
-          "category": "Cafés & Boissons",
-          "price": 25,
-          "name": "Café au Lait",
-          "description": "Espresso avec mousse de lait chaud",
-          "id": "caf-2",
-          "isAvailable": true
-        },
-        {
-          "description": "Espresso, lait chaud et mousse de lait saupoudrée de cacao",
-          "id": "caf-3",
-          "name": "Cappuccino",
-          "price": 30,
-          "isAvailable": true,
-          "category": "Cafés & Boissons"
-        },
-        {
-          "category": "Cafés & Boissons",
-          "description": "Thé vert traditionnel marocain infusé à la menthe fraîche",
-          "name": "Thé à la Menthe Marocain",
-          "isAvailable": true,
-          "id": "caf-4",
-          "price": 22
-        },
-        {
-          "name": "Iced Coffee",
-          "description": "Café glacé rafraîchissant",
-          "id": "icd-1",
-          "category": "Cafés & Boissons",
-          "price": 40,
-          "isAvailable": true
-        },
-        {
-          "category": "Cafés & Boissons",
-          "description": "Café mixé avec glace, sirop de caramel et chantilly",
-          "id": "icd-2",
-          "price": 50,
-          "name": "Caramel Frappuccino",
-          "isAvailable": true
-        },
-        {
-          "price": 25,
-          "id": "sod-1",
-          "category": "Cafés & Boissons",
-          "isAvailable": true,
-          "name": "Coca Cola / Zero",
-          "description": "Canette 33cl"
-        },
-        {
-          "category": "Cafés & Boissons",
-          "description": "Boisson gazeuse marocaine fruits/pomme",
-          "price": 25,
-          "isAvailable": true,
-          "name": "Hawaii / Poms",
-          "id": "sod-2"
-        },
-        {
-          "description": "Eau minérale naturelle",
-          "price": 15,
-          "category": "Cafés & Boissons",
-          "isAvailable": true,
-          "id": "sod-3",
-          "name": "Eau Sidi Ali 50cl"
-        },
-        {
-          "description": "Eau minérale naturellement gazeuse",
-          "category": "Cafés & Boissons",
-          "name": "Eau Gazeuse Oulmès 50cl",
-          "id": "sod-4",
-          "price": 20,
-          "isAvailable": true
-        },
-        {
-          "description": "Crêpe fraîche nappée de Nutella et rondelles de banane",
-          "category": "Crêpes & Pancakes",
-          "price": 45,
-          "id": "crp-1",
-          "name": "Crêpe Nutella Banane",
-          "isAvailable": true
-        },
-        {
-          "name": "Crêpe 6ème Spéciale",
-          "id": "crp-2",
-          "isAvailable": true,
-          "category": "Crêpes & Pancakes",
-          "price": 85,
-          "description": "Nutella, boule de glace vanille, amandes grillées effilées"
-        },
-        {
-          "name": "Crêpe Salée Poulet & Champignons",
-          "category": "Crêpes & Pancakes",
-          "isAvailable": true,
-          "id": "crp-3",
-          "description": "Crêpe de sarrasin garnie au poulet, champignons et fromage",
           "price": 60
         },
         {
-          "price": 68,
+          "price": 72,
           "isAvailable": true,
+          "id": "glc-3",
+          "category": "Desserts & Glaces",
+          "name": "Dreamy Delight",
+          "description": "Glace vanille, KitKat, Oreo, coulis de caramel, noix de coco râpée"
+        },
+        {
+          "id": "caf-1",
+          "isAvailable": true,
+          "category": "Cafés & Boissons",
+          "price": 24,
+          "name": "Espresso",
+          "description": "Café riche 100% arabica"
+        },
+        {
+          "description": "Espresso avec mousse de lait chaud",
+          "isAvailable": true,
+          "price": 25,
+          "id": "caf-2",
+          "name": "Café au Lait",
+          "category": "Cafés & Boissons"
+        },
+        {
+          "name": "Cappuccino",
+          "isAvailable": true,
+          "price": 30,
+          "id": "caf-3",
+          "category": "Cafés & Boissons",
+          "description": "Espresso, lait chaud et mousse de lait saupoudrée de cacao"
+        },
+        {
+          "isAvailable": true,
+          "name": "Thé à la Menthe Marocain",
+          "category": "Cafés & Boissons",
+          "price": 22,
+          "id": "caf-4",
+          "description": "Thé vert traditionnel marocain infusé à la menthe fraîche"
+        },
+        {
+          "isAvailable": true,
+          "category": "Cafés & Boissons",
+          "description": "Café glacé rafraîchissant",
+          "price": 40,
+          "id": "icd-1",
+          "name": "Iced Coffee"
+        },
+        {
+          "isAvailable": true,
+          "id": "icd-2",
+          "price": 50,
+          "category": "Cafés & Boissons",
+          "description": "Café mixé avec glace, sirop de caramel et chantilly",
+          "name": "Caramel Frappuccino"
+        },
+        {
+          "name": "Coca Cola / Zero",
+          "isAvailable": true,
+          "id": "sod-1",
+          "category": "Cafés & Boissons",
+          "description": "Canette 33cl",
+          "price": 25
+        },
+        {
+          "description": "Boisson gazeuse marocaine fruits/pomme",
+          "name": "Hawaii / Poms",
+          "category": "Cafés & Boissons",
+          "id": "sod-2",
+          "price": 25,
+          "isAvailable": true
+        },
+        {
+          "isAvailable": true,
+          "name": "Eau Sidi Ali 50cl",
+          "id": "sod-3",
+          "price": 15,
+          "category": "Cafés & Boissons",
+          "description": "Eau minérale naturelle"
+        },
+        {
+          "isAvailable": true,
+          "price": 20,
+          "name": "Eau Gazeuse Oulmès 50cl",
+          "category": "Cafés & Boissons",
+          "description": "Eau minérale naturellement gazeuse",
+          "id": "sod-4"
+        },
+        {
+          "category": "Crêpes & Pancakes",
+          "name": "Crêpe Nutella Banane",
+          "price": 45,
+          "description": "Crêpe fraîche nappée de Nutella et rondelles de banane",
+          "isAvailable": true,
+          "id": "crp-1"
+        },
+        {
+          "id": "crp-2",
+          "isAvailable": true,
+          "price": 85,
+          "name": "Crêpe 6ème Spéciale",
+          "description": "Nutella, boule de glace vanille, amandes grillées effilées",
+          "category": "Crêpes & Pancakes"
+        },
+        {
+          "description": "Crêpe de sarrasin garnie au poulet, champignons et fromage",
+          "id": "crp-3",
+          "name": "Crêpe Salée Poulet & Champignons",
+          "price": 60,
+          "isAvailable": true,
+          "category": "Crêpes & Pancakes"
+        },
+        {
+          "isAvailable": true,
+          "price": 68,
           "name": "Pancakes Glacés Aux Trois Chocolats",
           "category": "Crêpes & Pancakes",
           "id": "pnc-1",
           "description": "Stack de pancakes fluffy, chocolat blanc, au lait et noir avec glace"
         },
         {
-          "name": "Pancakes Pistache & Caramel",
-          "price": 72,
+          "category": "Crêpes & Pancakes",
           "description": "Pancakes, crème de pistache et coulis de caramel beurre salé",
-          "isAvailable": true,
           "id": "pnc-2",
-          "category": "Crêpes & Pancakes"
+          "isAvailable": true,
+          "price": 72,
+          "name": "Pancakes Pistache & Caramel"
         },
         {
-          "isAvailable": true,
+          "category": "Menus Spéciaux",
           "name": "Couscous Royal (Vendredi)",
-          "isChefSpecial": true,
           "price": 90,
           "description": "Agneau, poulet, merguez, 7 légumes traditionnels et tfaya",
-          "category": "Menus Spéciaux",
-          "id": "spc-1"
+          "id": "spc-1",
+          "isChefSpecial": true,
+          "isAvailable": true
         },
         {
+          "description": "Bœuf mijoté, légumes de saison et pois chiches",
           "category": "Menus Spéciaux",
+          "name": "Couscous Bœuf (Vendredi)",
           "price": 80,
           "isAvailable": true,
-          "description": "Bœuf mijoté, légumes de saison et pois chiches",
-          "id": "spc-2",
-          "name": "Couscous Bœuf (Vendredi)"
+          "id": "spc-2"
         },
         {
           "description": "Nuggets de poulet ou Pâte bolognaise + Soda 25cl",
-          "price": 65,
-          "name": "Menu Enfants",
+          "id": "spc-3",
           "category": "Menus Spéciaux",
+          "name": "Menu Enfants",
           "isAvailable": true,
-          "id": "spc-3"
+          "price": 65
         }
       ],
       "orders": [
         {
+          "discount": 0,
+          "subtotal": 167,
+          "orderNumber": 102,
+          "createdAt": "2026-12-13T13:37:42.778Z",
           "id": "ord-1797169062778-vit4",
           "tableNumber": 1,
-          "status": "new",
           "items": [
             {
-              "menuItemId": "jus-1",
-              "quantity": 1,
               "id": "oi-1797169062778-0-z0rm",
+              "price": 35,
               "name": "Jus d'Orange Frais",
-              "price": 35
+              "quantity": 1,
+              "menuItemId": "jus-1"
             },
             {
-              "price": 60,
+              "name": "Top Energie",
+              "menuItemId": "cok-2",
               "quantity": 1,
               "id": "oi-1797169062778-1-1z9i",
-              "menuItemId": "cok-2",
-              "name": "Top Energie"
+              "price": 60
             },
             {
-              "menuItemId": "glc-3",
-              "quantity": 1,
               "name": "Dreamy Delight",
+              "quantity": 1,
               "id": "oi-1797169062778-2-lv45",
+              "menuItemId": "glc-3",
               "price": 72
             }
           ],
-          "notes": "",
-          "updatedAt": "2026-12-13T13:37:42.778Z",
-          "createdAt": "2026-12-13T13:37:42.778Z",
-          "paymentStatus": "unpaid",
-          "subtotal": 167,
-          "discount": 0,
-          "total": 167,
-          "customerName": "anas",
           "createdBy": "Menu QR · Table 1",
-          "orderNumber": 102
+          "customerName": "anas",
+          "paymentStatus": "unpaid",
+          "total": 167,
+          "updatedAt": "2026-12-13T13:37:42.778Z",
+          "status": "new",
+          "notes": ""
         },
         {
-          "id": "ord-1797168486385-3xuv",
-          "status": "new",
+          "createdAt": "2026-12-13T13:28:06.385Z",
           "customerName": "Test Client QR",
-          "tableNumber": 15,
-          "createdBy": "Menu QR · Table 15",
-          "total": 90,
+          "orderNumber": 101,
+          "status": "new",
           "items": [
             {
-              "id": "oi-1797168486385-0-b2mw",
               "menuItemId": "pd-1",
-              "name": "Petit Déjeuner Express",
+              "id": "oi-1797168486385-0-b2mw",
+              "quantity": 2,
               "price": 45,
-              "quantity": 2
+              "name": "Petit Déjeuner Express"
             }
           ],
-          "orderNumber": 101,
           "notes": "Test note",
-          "discount": 0,
+          "total": 90,
           "updatedAt": "2026-12-13T13:28:06.385Z",
-          "createdAt": "2026-12-13T13:28:06.385Z",
+          "id": "ord-1797168486385-3xuv",
+          "tableNumber": 15,
+          "discount": 0,
           "subtotal": 90,
-          "paymentStatus": "unpaid"
+          "paymentStatus": "unpaid",
+          "createdBy": "Menu QR · Table 15"
         }
       ],
       "stockMovements": [],
       "tables": [
         {
           "status": "occupied",
+          "number": 1,
+          "seats": 2,
           "section": "Salle Principale",
           "id": 1,
-          "currentOrderId": "ord-1797169062778-vit4",
-          "seats": 2,
-          "number": 1
+          "currentOrderId": "ord-1797169062778-vit4"
         },
         {
-          "status": "available",
+          "section": "Salle Principale",
           "id": 2,
-          "section": "Salle Principale",
-          "seats": 4,
-          "number": 2
-        },
-        {
-          "number": 3,
-          "section": "Salle Principale",
+          "number": 2,
           "status": "available",
-          "id": 3,
           "seats": 4
         },
         {
-          "section": "Salle Principale",
-          "number": 4,
-          "id": 4,
+          "seats": 4,
           "status": "available",
-          "seats": 6
+          "number": 3,
+          "id": 3,
+          "section": "Salle Principale"
+        },
+        {
+          "number": 4,
+          "status": "available",
+          "id": 4,
+          "seats": 6,
+          "section": "Salle Principale"
         },
         {
           "seats": 2,
           "status": "available",
           "section": "Salle Principale",
-          "number": 5,
-          "id": 5
+          "id": 5,
+          "number": 5
         },
         {
+          "section": "Salle Principale",
           "seats": 8,
           "status": "available",
           "id": 6,
-          "section": "Salle Principale",
           "number": 6
         },
         {
-          "number": 7,
-          "id": 7,
-          "seats": 2,
           "section": "Terrasse",
-          "status": "available"
+          "status": "available",
+          "seats": 2,
+          "number": 7,
+          "id": 7
         },
         {
           "number": 8,
-          "id": 8,
-          "section": "Terrasse",
           "status": "available",
-          "seats": 4
-        },
-        {
           "seats": 4,
           "section": "Terrasse",
-          "status": "available",
-          "number": 9,
-          "id": 9
+          "id": 8
         },
         {
-          "number": 10,
+          "id": 9,
+          "section": "Terrasse",
+          "seats": 4,
+          "status": "available",
+          "number": 9
+        },
+        {
           "section": "Terrasse",
           "seats": 6,
+          "number": 10,
           "id": 10,
           "status": "available"
         },
         {
-          "id": 11,
-          "section": "Terrasse",
           "number": 11,
+          "id": 11,
           "status": "available",
-          "seats": 2
+          "seats": 2,
+          "section": "Terrasse"
         },
         {
-          "seats": 4,
           "status": "available",
           "section": "Terrasse",
           "number": 12,
-          "id": 12
+          "id": 12,
+          "seats": 4
         },
         {
-          "id": 13,
-          "section": "Salon VIP",
           "number": 13,
           "status": "available",
-          "seats": 6
+          "section": "Salon VIP",
+          "seats": 6,
+          "id": 13
         },
         {
           "seats": 10,
-          "number": 14,
           "id": 14,
           "status": "available",
+          "number": 14,
           "section": "Salon VIP"
         },
         {
+          "seats": 4,
           "id": 15,
           "status": "occupied",
-          "section": "Salon VIP",
           "currentOrderId": "ord-1797168486385-3xuv",
-          "seats": 4,
-          "number": 15
+          "number": 15,
+          "section": "Salon VIP"
         }
       ],
       "inventory": [
         {
-          "quantity": 18.5,
+          "name": "Café Arabica Grains",
           "lastRestocked": "2026-08-10",
+          "id": "inv-1",
+          "quantity": 18.5,
           "unitCost": 140,
           "category": "Beverages & Coffee",
-          "name": "Café Arabica Grains",
-          "unit": "kg",
           "minThreshold": 5,
-          "id": "inv-1"
+          "unit": "kg"
         },
         {
-          "quantity": 42,
-          "unitCost": 11,
-          "id": "inv-2",
-          "category": "Dairy & Cheese",
-          "lastRestocked": "2026-08-12",
-          "name": "Lait Entier Pasteurisé",
           "unit": "L",
-          "minThreshold": 15
+          "category": "Dairy & Cheese",
+          "unitCost": 11,
+          "lastRestocked": "2026-08-12",
+          "minThreshold": 15,
+          "quantity": 42,
+          "name": "Lait Entier Pasteurisé",
+          "id": "inv-2"
         },
         {
           "quantity": 12,
-          "id": "inv-3",
-          "unitCost": 160,
-          "category": "Meat & Seafood",
           "lastRestocked": "2026-08-11",
-          "name": "Filet de Bœuf Frais",
+          "id": "inv-3",
           "unit": "kg",
-          "minThreshold": 8
+          "minThreshold": 8,
+          "name": "Filet de Bœuf Frais",
+          "category": "Meat & Seafood",
+          "unitCost": 160
         },
         {
-          "lastRestocked": "2026-08-12",
+          "quantity": 24,
           "name": "Poulet Fermier Découpé",
-          "unit": "kg",
+          "minThreshold": 10,
+          "lastRestocked": "2026-08-12",
+          "id": "inv-4",
           "unitCost": 55,
           "category": "Meat & Seafood",
-          "id": "inv-4",
-          "quantity": 24,
-          "minThreshold": 10
+          "unit": "kg"
         },
         {
           "name": "Saumon Atlantique Pavés",
-          "unit": "kg",
-          "minThreshold": 5,
-          "id": "inv-5",
           "category": "Meat & Seafood",
           "unitCost": 180,
-          "lastRestocked": "2026-08-11",
-          "quantity": 6.5
-        },
-        {
-          "lastRestocked": "2026-08-12",
-          "id": "inv-6",
-          "minThreshold": 6,
-          "unit": "kg",
-          "name": "Crevettes Roses Fraîches",
-          "quantity": 10,
-          "category": "Meat & Seafood",
-          "unitCost": 120
-        },
-        {
-          "quantity": 8,
-          "lastRestocked": "2026-08-08",
-          "unitCost": 220,
-          "category": "Meat & Seafood",
-          "unit": "kg",
-          "name": "Viande Séchée Khlii",
-          "minThreshold": 3,
-          "id": "inv-7"
-        },
-        {
-          "unit": "kg",
-          "name": "Oranges Marocaines",
-          "category": "Produce",
-          "minThreshold": 20,
-          "unitCost": 6,
-          "id": "inv-8",
-          "lastRestocked": "2026-08-12",
-          "quantity": 85
-        },
-        {
-          "quantity": 14,
-          "category": "Produce",
-          "unitCost": 28,
-          "lastRestocked": "2026-08-11",
-          "minThreshold": 8,
-          "name": "Avocats Hass",
-          "unit": "kg",
-          "id": "inv-9"
-        },
-        {
-          "quantity": 5,
-          "lastRestocked": "2026-08-05",
-          "category": "Dry Goods & Pastry",
-          "name": "Nutella Pot 3kg",
-          "unit": "units",
-          "unitCost": 240,
-          "id": "inv-10",
-          "minThreshold": 2
-        },
-        {
           "minThreshold": 5,
-          "lastRestocked": "2026-08-10",
-          "quantity": 15,
-          "id": "inv-11",
-          "unitCost": 75,
-          "name": "Fromage Mozzarella Râpé",
+          "lastRestocked": "2026-08-11",
+          "quantity": 6.5,
           "unit": "kg",
-          "category": "Dairy & Cheese"
+          "id": "inv-5"
         },
         {
-          "id": "inv-12",
-          "minThreshold": 4,
-          "unitCost": 85,
-          "name": "Beurre Doux",
           "unit": "kg",
-          "lastRestocked": "2026-08-09",
-          "category": "Dairy & Cheese",
+          "id": "inv-6",
+          "quantity": 10,
+          "lastRestocked": "2026-08-12",
+          "unitCost": 120,
+          "category": "Meat & Seafood",
+          "minThreshold": 6,
+          "name": "Crevettes Roses Fraîches"
+        },
+        {
+          "category": "Meat & Seafood",
+          "unitCost": 220,
+          "minThreshold": 3,
+          "lastRestocked": "2026-08-08",
+          "name": "Viande Séchée Khlii",
+          "id": "inv-7",
+          "unit": "kg",
           "quantity": 8
         },
         {
-          "unitCost": 14,
-          "category": "Dry Goods & Pastry",
+          "minThreshold": 20,
+          "quantity": 85,
+          "name": "Oranges Marocaines",
+          "id": "inv-8",
           "unit": "kg",
-          "name": "Semoule de Couscous",
-          "quantity": 30,
-          "id": "inv-13",
-          "lastRestocked": "2026-08-08",
-          "minThreshold": 10
+          "unitCost": 6,
+          "category": "Produce",
+          "lastRestocked": "2026-08-12"
         },
         {
-          "minThreshold": 40,
-          "name": "Eau Minérale Sidi Ali 50cl",
+          "unit": "kg",
+          "id": "inv-9",
+          "quantity": 14,
+          "minThreshold": 8,
+          "lastRestocked": "2026-08-11",
+          "name": "Avocats Hass",
+          "category": "Produce",
+          "unitCost": 28
+        },
+        {
+          "id": "inv-10",
+          "lastRestocked": "2026-08-05",
+          "name": "Nutella Pot 3kg",
+          "unitCost": 240,
+          "category": "Dry Goods & Pastry",
           "unit": "units",
-          "id": "inv-14",
-          "category": "Beverages & Coffee",
-          "unitCost": 3.5,
+          "minThreshold": 2,
+          "quantity": 5
+        },
+        {
+          "minThreshold": 5,
           "lastRestocked": "2026-08-10",
-          "quantity": 120
+          "unitCost": 75,
+          "category": "Dairy & Cheese",
+          "unit": "kg",
+          "id": "inv-11",
+          "name": "Fromage Mozzarella Râpé",
+          "quantity": 15
+        },
+        {
+          "unitCost": 85,
+          "category": "Dairy & Cheese",
+          "minThreshold": 4,
+          "name": "Beurre Doux",
+          "quantity": 8,
+          "unit": "kg",
+          "id": "inv-12",
+          "lastRestocked": "2026-08-09"
+        },
+        {
+          "name": "Semoule de Couscous",
+          "id": "inv-13",
+          "minThreshold": 10,
+          "unitCost": 14,
+          "category": "Dry Goods & Pastry",
+          "quantity": 30,
+          "unit": "kg",
+          "lastRestocked": "2026-08-08"
+        },
+        {
+          "quantity": 120,
+          "name": "Eau Minérale Sidi Ali 50cl",
+          "id": "inv-14",
+          "unitCost": 3.5,
+          "category": "Beverages & Coffee",
+          "unit": "units",
+          "lastRestocked": "2026-08-10",
+          "minThreshold": 40
         }
       ],
       "financialSummary": {
+        "dailyRevenue": 0,
+        "monthlyData": [
+          {
+            "month": "Mars",
+            "orders": 0,
+            "revenue": 0
+          },
+          {
+            "revenue": 0,
+            "orders": 0,
+            "month": "Avril"
+          },
+          {
+            "revenue": 0,
+            "month": "Mai",
+            "orders": 0
+          },
+          {
+            "revenue": 0,
+            "month": "Juin",
+            "orders": 0
+          },
+          {
+            "revenue": 0,
+            "month": "Juillet",
+            "orders": 0
+          },
+          {
+            "orders": 0,
+            "month": "Août (Encours)",
+            "revenue": 0
+          }
+        ],
         "categorySales": [
           {
-            "amount": 0,
-            "category": "Petit Déjeuner"
+            "category": "Petit Déjeuner",
+            "amount": 0
           },
           {
             "category": "Le Coin Marocain",
@@ -6120,37 +6153,54 @@
             "category": "Plats & Brochettes"
           },
           {
-            "category": "Entrées & Pâtes",
-            "amount": 0
+            "amount": 0,
+            "category": "Entrées & Pâtes"
           },
           {
-            "category": "Jus & Cocktails",
-            "amount": 0
+            "amount": 0,
+            "category": "Jus & Cocktails"
           },
           {
             "amount": 0,
             "category": "Cafés & Boissons"
           },
           {
-            "amount": 0,
-            "category": "Desserts & Crêpes"
+            "category": "Desserts & Crêpes",
+            "amount": 0
           }
         ],
+        "averageTicketDH": 0,
+        "paymentBreakdown": [
+          {
+            "amount": 0,
+            "method": "Carte Bancaire"
+          },
+          {
+            "amount": 0,
+            "method": "Espèces (DH)"
+          },
+          {
+            "method": "Paiement Mobile",
+            "amount": 0
+          }
+        ],
+        "topSellingItems": [],
+        "monthlyRevenue": 0,
         "dailyHourlyData": [
           {
             "orders": 0,
-            "revenue": 0,
-            "hour": "08:00"
+            "hour": "08:00",
+            "revenue": 0
           },
           {
+            "orders": 0,
             "hour": "10:00",
-            "revenue": 0,
-            "orders": 0
+            "revenue": 0
           },
           {
             "hour": "12:00",
-            "revenue": 0,
-            "orders": 0
+            "orders": 0,
+            "revenue": 0
           },
           {
             "orders": 0,
@@ -6168,61 +6218,11 @@
             "revenue": 0
           },
           {
-            "hour": "20:00",
+            "orders": 0,
             "revenue": 0,
-            "orders": 0
+            "hour": "20:00"
           }
         ],
-        "topSellingItems": [],
-        "averageTicketDH": 0,
-        "monthlyData": [
-          {
-            "orders": 0,
-            "revenue": 0,
-            "month": "Mars"
-          },
-          {
-            "month": "Avril",
-            "orders": 0,
-            "revenue": 0
-          },
-          {
-            "orders": 0,
-            "revenue": 0,
-            "month": "Mai"
-          },
-          {
-            "month": "Juin",
-            "revenue": 0,
-            "orders": 0
-          },
-          {
-            "orders": 0,
-            "month": "Juillet",
-            "revenue": 0
-          },
-          {
-            "revenue": 0,
-            "month": "Août (Encours)",
-            "orders": 0
-          }
-        ],
-        "dailyRevenue": 0,
-        "paymentBreakdown": [
-          {
-            "amount": 0,
-            "method": "Carte Bancaire"
-          },
-          {
-            "method": "Espèces (DH)",
-            "amount": 0
-          },
-          {
-            "method": "Paiement Mobile",
-            "amount": 0
-          }
-        ],
-        "monthlyRevenue": 0,
         "totalOrdersToday": 2
       },
       "updatedAt": "2026-12-13T13:37:42.778Z",

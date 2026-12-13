@@ -27,38 +27,54 @@ export const MenuQRCodeModal: React.FC = () => {
     qrModalTableNumber
   } = useRestaurant();
 
+  const isPreviewOrLocalHost = (hostname: string): boolean => {
+    const h = (hostname || '').toLowerCase().trim();
+    return (
+      !h ||
+      h.startsWith('ais-dev-') ||
+      h === 'localhost' ||
+      h === '127.0.0.1' ||
+      h === '0.0.0.0' ||
+      h.endsWith('.local')
+    );
+  };
+
+  const isValidPublishedOrigin = (candidate: string): boolean => {
+    try {
+      const parsed = new URL(candidate);
+      return parsed.protocol === 'https:' && !isPreviewOrLocalHost(parsed.hostname);
+    } catch {
+      return false;
+    }
+  };
+
   const currentOrigin = typeof window !== 'undefined' ? window.location.origin : '';
   const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-  const isPrivatePreviewHost = currentHost.startsWith('ais-dev-');
+  const isPrivatePreviewHost = isPreviewOrLocalHost(currentHost) || !currentOrigin.startsWith('https://');
 
   const storageKey = `qr_public_base_url_${(currentRestaurant.username || 'default').toLowerCase()}`;
 
-  const [viewMode, setViewMode] = useState<'single' | 'all-tables' | 'preview'>('single');
-  const [selectedTable, setSelectedTable] = useState<number | 'general'>('general');
-  const [publicBaseUrl, setPublicBaseUrl] = useState<string>(() => {
+  const getInitialPublishedBaseUrl = () => {
     try {
       const saved = localStorage.getItem(storageKey);
-      if (saved && saved.trim()) return saved.trim();
+      if (saved && saved.trim() && isValidPublishedOrigin(saved.trim())) {
+        return saved.trim().replace(/\/+$/, '');
+      }
     } catch {}
-    return currentOrigin;
-  });
+    return isPrivatePreviewHost ? '' : currentOrigin.replace(/\/+$/, '');
+  };
+
+  const [viewMode, setViewMode] = useState<'single' | 'all-tables' | 'preview'>('single');
+  const [selectedTable, setSelectedTable] = useState<number | 'general'>('general');
+  const [publicBaseUrl, setPublicBaseUrl] = useState<string>(getInitialPublishedBaseUrl);
   const [singleQrDataUrl, setSingleQrDataUrl] = useState<string>('');
   const [tableQrMap, setTableQrMap] = useState<Record<number, string>>({});
   const [copied, setCopied] = useState(false);
 
-  // Sync saved public base URL when restaurant changes
+  // Sync saved public base URL when restaurant changes (never prefill a preview URL)
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved && saved.trim()) {
-        setPublicBaseUrl(saved.trim());
-      } else {
-        setPublicBaseUrl(currentOrigin);
-      }
-    } catch {
-      setPublicBaseUrl(currentOrigin);
-    }
-  }, [storageKey, currentOrigin]);
+    setPublicBaseUrl(getInitialPublishedBaseUrl());
+  }, [storageKey, currentOrigin, isPrivatePreviewHost]);
 
   // Sync initial table selection when opened from TablesView
   useEffect(() => {
@@ -75,22 +91,29 @@ export const MenuQRCodeModal: React.FC = () => {
   }, [isQrMenuModalOpen, qrModalTableNumber]);
 
   const normalizedBaseUrl = useMemo(() => {
-    const raw = (publicBaseUrl || currentOrigin).trim().replace(/\/+$/, '');
-    if (!raw) return currentOrigin;
+    const raw = (publicBaseUrl || '').trim().replace(/\/+$/, '');
+    if (!raw) return '';
     if (/^https?:\/\//i.test(raw)) return raw;
     return `https://${raw}`;
-  }, [publicBaseUrl, currentOrigin]);
+  }, [publicBaseUrl]);
 
-  const effectiveHostIsPrivate = useMemo(() => {
+  const hasValidPublishedUrl = useMemo(
+    () => Boolean(normalizedBaseUrl) && isValidPublishedOrigin(normalizedBaseUrl),
+    [normalizedBaseUrl]
+  );
+
+  const effectiveHostIsPreview = useMemo(() => {
+    if (!normalizedBaseUrl) return isPrivatePreviewHost;
     try {
       const u = new URL(normalizedBaseUrl);
-      return u.hostname.startsWith('ais-dev-');
+      return isPreviewOrLocalHost(u.hostname) || u.protocol !== 'https:';
     } catch {
-      return isPrivatePreviewHost;
+      return true;
     }
   }, [normalizedBaseUrl, isPrivatePreviewHost]);
 
   const buildPublicMenuUrl = (tableNum?: number | 'general') => {
+    if (!hasValidPublishedUrl) return '';
     const params = new URLSearchParams();
     if (currentRestaurant.username) {
       params.set('r', currentRestaurant.username);
@@ -103,24 +126,27 @@ export const MenuQRCodeModal: React.FC = () => {
 
   const activeUrl = useMemo(
     () => buildPublicMenuUrl(selectedTable),
-    [normalizedBaseUrl, currentRestaurant.username, selectedTable]
+    [normalizedBaseUrl, hasValidPublishedUrl, currentRestaurant.username, selectedTable]
   );
 
   const handleBaseUrlChange = (val: string) => {
     setPublicBaseUrl(val);
     try {
-      const trimmed = val.trim();
-      if (trimmed) {
-        localStorage.setItem(storageKey, trimmed);
-      } else {
+      const trimmed = val.trim().replace(/\/+$/, '');
+      if (trimmed && isValidPublishedOrigin(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`)) {
+        localStorage.setItem(storageKey, trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+      } else if (!trimmed) {
         localStorage.removeItem(storageKey);
       }
     } catch {}
   };
 
-  // Generate QR code for single view
+  // Generate QR code ONLY when a valid permanent HTTPS URL is available (never for preview URLs)
   useEffect(() => {
-    if (!isQrMenuModalOpen) return;
+    if (!isQrMenuModalOpen || !hasValidPublishedUrl || !activeUrl) {
+      setSingleQrDataUrl('');
+      return;
+    }
     let cancelled = false;
 
     QRCode.toDataURL(activeUrl, {
@@ -140,11 +166,14 @@ export const MenuQRCodeModal: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [isQrMenuModalOpen, activeUrl]);
+  }, [isQrMenuModalOpen, hasValidPublishedUrl, activeUrl]);
 
-  // Generate QR codes for all tables when viewing 'all-tables'
+  // Generate QR codes for all tables ONLY when a valid permanent HTTPS URL is available
   useEffect(() => {
-    if (!isQrMenuModalOpen || viewMode !== 'all-tables') return;
+    if (!isQrMenuModalOpen || viewMode !== 'all-tables' || !hasValidPublishedUrl) {
+      setTableQrMap({});
+      return;
+    }
     let cancelled = false;
 
     Promise.all(
@@ -169,11 +198,12 @@ export const MenuQRCodeModal: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [isQrMenuModalOpen, viewMode, tables, currentRestaurant.username, normalizedBaseUrl]);
+  }, [isQrMenuModalOpen, viewMode, tables, currentRestaurant.username, normalizedBaseUrl, hasValidPublishedUrl]);
 
   if (!isQrMenuModalOpen) return null;
 
   const handleCopyUrl = async () => {
+    if (!hasValidPublishedUrl || !activeUrl) return;
     try {
       await navigator.clipboard.writeText(activeUrl);
       setCopied(true);
@@ -182,7 +212,7 @@ export const MenuQRCodeModal: React.FC = () => {
   };
 
   const handleDownloadPng = () => {
-    if (!singleQrDataUrl) return;
+    if (!hasValidPublishedUrl || !singleQrDataUrl) return;
     const link = document.createElement('a');
     link.href = singleQrDataUrl;
     const suffix = selectedTable === 'general' ? 'general' : `table_${selectedTable}`;
@@ -193,6 +223,7 @@ export const MenuQRCodeModal: React.FC = () => {
   };
 
   const handlePrint = () => {
+    if (!hasValidPublishedUrl) return;
     document.body.classList.add('printing-qr-codes');
     setTimeout(() => {
       window.print();
@@ -272,17 +303,18 @@ export const MenuQRCodeModal: React.FC = () => {
 
         {/* Body */}
         <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
-          {/* Private AI Studio Dev Preview Host Warning */}
-          {effectiveHostIsPrivate && viewMode !== 'preview' && (
+          {/* Warning when running on preview or missing permanent HTTPS URL */}
+          {(!hasValidPublishedUrl || effectiveHostIsPreview) && viewMode !== 'preview' && (
             <div className="print-hide-area bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 rounded-2xl p-3.5 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-bold">
-                  Lien d'aperçu privé détecté (<code className="font-mono">ais-dev-...</code>)
+                  URL HTTPS publiée requise (les URL d'aperçu ne sont pas utilisées comme destination QR)
                 </p>
                 <p className="text-[11px] opacity-90 leading-relaxed">
-                  L'adresse <code className="font-mono">ais-dev-...</code> est réservée à votre éditeur AI Studio : si vous la scannez sur un téléphone ou Safari, Google affiche l'erreur <em>« blocking a required security cookie »</em>.
-                  Pour tester sans erreur dès maintenant, utilisez l'onglet <strong>Tester le Menu Client</strong>. Pour imprimer de vrais QR codes scannables par vos clients, <strong>publiez d'abord l'application</strong> (bouton <em>Publish</em> / Cloud Run) puis ouvrez-la depuis son URL publique (ou collez cette URL ci-dessous).
+                  L'éditeur actuel utilise un aperçu privé (<code className="font-mono">ais-dev-...</code>) qui bloque les téléphones externes.
+                  Publiez d'abord l'application via <strong>Publish</strong> (déploiement Cloud Run), puis ouvrez l'application depuis son URL HTTPS permanente (ou collez cette URL <code className="font-mono">https://...</code> ci-dessous) pour générer les QR codes clients.
+                  En attendant, utilisez <strong>Tester le Menu Client</strong> pour tester votre menu sans erreur.
                 </p>
               </div>
             </div>
@@ -305,15 +337,21 @@ export const MenuQRCodeModal: React.FC = () => {
                 </div>
 
                 <div className="inline-block bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                  {singleQrDataUrl ? (
+                  {hasValidPublishedUrl && singleQrDataUrl ? (
                     <img
                       src={singleQrDataUrl}
                       alt={`QR Code ${selectedTable === 'general' ? 'Menu' : `Table ${selectedTable}`}`}
                       className="w-52 h-52 sm:w-60 sm:h-60 object-contain mx-auto"
                     />
                   ) : (
-                    <div className="w-52 h-52 flex items-center justify-center text-xs text-slate-400">
-                      Génération…
+                    <div className="w-52 h-52 sm:w-60 sm:h-60 flex flex-col items-center justify-center text-center px-4 gap-2 text-slate-500">
+                      <QrCode className="w-10 h-10 text-amber-500/70" />
+                      <p className="text-xs font-bold text-slate-700">
+                        En attente de l'URL HTTPS publiée
+                      </p>
+                      <p className="text-[11px] text-slate-400 leading-snug">
+                        Publiez l'app ou saisissez votre URL HTTPS permanente pour générer le QR code.
+                      </p>
                     </div>
                   )}
                 </div>
@@ -350,12 +388,12 @@ export const MenuQRCodeModal: React.FC = () => {
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex items-center gap-1.5">
                       <Globe className="w-3.5 h-3.5 text-amber-600 dark:text-yellow-400" />
-                      <span>Domaine / URL publique publiée</span>
+                      <span>URL HTTPS publique publiée</span>
                     </label>
-                    {normalizedBaseUrl !== currentOrigin && (
+                    {publicBaseUrl && (
                       <button
                         type="button"
-                        onClick={() => handleBaseUrlChange(currentOrigin)}
+                        onClick={() => handleBaseUrlChange(isPrivatePreviewHost ? '' : currentOrigin)}
                         className="text-[11px] font-bold text-amber-700 dark:text-yellow-400 hover:underline flex items-center gap-1"
                       >
                         <RotateCcw className="w-3 h-3" />
@@ -367,9 +405,14 @@ export const MenuQRCodeModal: React.FC = () => {
                     type="url"
                     value={publicBaseUrl}
                     onChange={e => handleBaseUrlChange(e.target.value)}
-                    placeholder="https://votre-app-publiee.run.app"
+                    placeholder="https://votre-service.run.app"
                     className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-300 dark:border-zinc-700 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-800 dark:text-zinc-200 focus:outline-none focus:border-amber-500"
                   />
+                  {publicBaseUrl.trim() && !hasValidPublishedUrl && (
+                    <p className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold mt-1">
+                      Saisissez une URL HTTPS publique valide (les liens <code className="font-mono">ais-dev-...</code> ou locaux sont refusés).
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -380,13 +423,15 @@ export const MenuQRCodeModal: React.FC = () => {
                     <input
                       type="text"
                       readOnly
-                      value={activeUrl}
+                      value={hasValidPublishedUrl ? activeUrl : ''}
+                      placeholder="Disponible après publication HTTPS"
                       className="flex-1 bg-slate-100 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-xs font-mono text-slate-700 dark:text-zinc-300 focus:outline-none"
                     />
                     <button
                       type="button"
+                      disabled={!hasValidPublishedUrl}
                       onClick={handleCopyUrl}
-                      className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shrink-0"
+                      className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shrink-0"
                     >
                       {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copied ? 'Copié' : 'Copier'}</span>
@@ -397,8 +442,9 @@ export const MenuQRCodeModal: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   <button
                     type="button"
+                    disabled={!hasValidPublishedUrl || !singleQrDataUrl}
                     onClick={handleDownloadPng}
-                    className="px-4 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
+                    className="px-4 py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
                   >
                     <Download className="w-4 h-4" />
                     <span>Télécharger PNG</span>
@@ -406,8 +452,9 @@ export const MenuQRCodeModal: React.FC = () => {
 
                   <button
                     type="button"
+                    disabled={!hasValidPublishedUrl}
                     onClick={handlePrint}
-                    className="px-4 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
+                    className="px-4 py-3 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 dark:text-white font-bold text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 transition-colors"
                   >
                     <Printer className="w-4 h-4" />
                     <span>Imprimer ce QR</span>
@@ -423,7 +470,7 @@ export const MenuQRCodeModal: React.FC = () => {
                   <span>Tester le menu client ici (sans erreur de cookie)</span>
                 </button>
 
-                {!effectiveHostIsPrivate && (
+                {hasValidPublishedUrl && (
                   <a
                     href={activeUrl}
                     target="_blank"
@@ -461,8 +508,9 @@ export const MenuQRCodeModal: React.FC = () => {
                 </div>
                 <button
                   type="button"
+                  disabled={!hasValidPublishedUrl}
                   onClick={handlePrint}
-                  className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider rounded-xl flex items-center gap-2 shrink-0"
+                  className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold text-xs uppercase tracking-wider rounded-xl flex items-center gap-2 shrink-0"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Imprimer toutes les tables</span>
@@ -482,15 +530,15 @@ export const MenuQRCodeModal: React.FC = () => {
                       Table {t.number}
                     </p>
                     <div className="bg-white p-2 rounded-xl border border-slate-100 inline-block">
-                      {tableQrMap[t.number] ? (
+                      {hasValidPublishedUrl && tableQrMap[t.number] ? (
                         <img
                           src={tableQrMap[t.number]}
                           alt={`QR Table ${t.number}`}
                           className="w-28 h-28 object-contain mx-auto"
                         />
                       ) : (
-                        <div className="w-28 h-28 flex items-center justify-center text-[10px] text-slate-400">
-                          …
+                        <div className="w-28 h-28 flex items-center justify-center text-[10px] text-slate-400 px-2">
+                          {hasValidPublishedUrl ? '…' : 'URL requise'}
                         </div>
                       )}
                     </div>

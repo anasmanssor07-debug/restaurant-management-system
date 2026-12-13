@@ -1,7 +1,6 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath } from 'url';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore,
@@ -17,11 +16,14 @@ import {
 import { INITIAL_MENU_ITEMS, MENU_CATEGORIES } from './src/data/menuData';
 import { INITIAL_TABLES } from './src/data/initialData';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const resolvedDir =
+  typeof __dirname !== 'undefined' ? __dirname : process.cwd();
 
 const app = express();
-const PORT = 3000;
+const PORT =
+  process.env.NODE_ENV === 'production'
+    ? Number(process.env.PORT) || 3000
+    : 3000;
 
 app.use(express.json({ limit: '25mb' }));
 
@@ -39,8 +41,13 @@ app.use('/api', (req, res, next) => {
 // Initialize Central Cloud Database (Firebase Firestore)
 let firestoreDb: any = null;
 try {
-  const firebaseConfigPath = path.join(process.cwd(), 'firebase-applet-config.json');
-  if (fs.existsSync(firebaseConfigPath)) {
+  const candidateConfigs = [
+    path.join(process.cwd(), 'firebase-applet-config.json'),
+    path.join(resolvedDir, 'firebase-applet-config.json'),
+    path.join(resolvedDir, '..', 'firebase-applet-config.json')
+  ];
+  const firebaseConfigPath = candidateConfigs.find(p => fs.existsSync(p));
+  if (firebaseConfigPath) {
     const firebaseConfig = JSON.parse(fs.readFileSync(firebaseConfigPath, 'utf-8'));
     const firebaseApp = initializeApp(firebaseConfig);
     firestoreDb = getFirestore(firebaseApp, firebaseConfig.firestoreDatabaseId);
@@ -55,8 +62,12 @@ const DATA_DIR = path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'restaurants_db.json');
 
 // Ensure data folder exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+} catch (err) {
+  console.warn('Data directory initialization notice:', err);
 }
 
 // Initial seed accounts if db doesn't exist (Kept empty: do not auto-add active establishments)
@@ -1360,9 +1371,15 @@ async function startServer() {
       }
     }
   } else {
-    const distPath = fs.existsSync(path.join(process.cwd(), 'dist'))
-      ? path.join(process.cwd(), 'dist')
-      : __dirname;
+    const candidateDistPaths = [
+      path.join(process.cwd(), 'dist'),
+      resolvedDir,
+      path.join(resolvedDir, 'dist'),
+      path.join(resolvedDir, '..')
+    ];
+    const distPath =
+      candidateDistPaths.find(p => fs.existsSync(path.join(p, 'index.html'))) ||
+      path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
