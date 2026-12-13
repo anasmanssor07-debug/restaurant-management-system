@@ -26,7 +26,8 @@ import {
   X,
   Sparkles,
   LogOut,
-  Utensils
+  Utensils,
+  QrCode
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -52,7 +53,8 @@ export const Header: React.FC = () => {
     themeMode,
     setThemeMode,
     setIsFormSettingsOpen,
-    setIsMenuManagementOpen
+    setIsMenuManagementOpen,
+    openQrModal
   } = useRestaurant();
 
   const [isQuickFormatDropdownOpen, setIsQuickFormatDropdownOpen] = useState(false);
@@ -179,6 +181,18 @@ export const Header: React.FC = () => {
               <Utensils className="w-3.5 h-3.5 text-amber-600 dark:text-yellow-400" />
               <span className="hidden sm:inline font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
                 Menu
+              </span>
+            </button>
+
+            {/* Public QR Code Menu Button */}
+            <button
+              onClick={() => openQrModal(null)}
+              className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition-all shadow-xs"
+              title="Générer le QR Code du Menu Public (/menu)"
+            >
+              <QrCode className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+              <span className="hidden md:inline font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
+                QR Menu
               </span>
             </button>
 

@@ -59,6 +59,27 @@
     border-color: #333333 !important;
     background-color: transparent !important;
   }
+
+  /* When printing QR codes, isolate QR print area */
+  body.printing-qr-codes #root > div > *:not(.qr-print-modal-container) {
+    display: none !important;
+  }
+
+  body.printing-qr-codes .qr-print-modal-container {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  body.printing-qr-codes .qr-print-modal-container > div {
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  body.printing-qr-codes .print-hide-area {
+    display: none !important;
+  }
 }
 
 /* iOS Safari Safe Area Utilities */

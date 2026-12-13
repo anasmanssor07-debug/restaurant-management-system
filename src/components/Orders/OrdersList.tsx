@@ -175,9 +175,14 @@ export const OrdersList: React.FC = () => {
                         Table {order.tableNumber > 0 ? order.tableNumber : 'Emporter'}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
                       <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase truncate max-w-[140px] sm:max-w-[200px]">{order.customerName}</span>
                       <span className="text-[10px] text-slate-400 dark:text-zinc-400 font-medium shrink-0">• {formatTime(order.createdAt)}</span>
+                      {order.createdBy?.startsWith('Menu QR') && (
+                        <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
+                          · QR Client
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="shrink-0">

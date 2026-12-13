@@ -15,6 +15,8 @@ import { PaymentModal } from './components/Orders/PaymentModal';
 import { FormSettingsModal } from './components/FormSettingsModal';
 import { PinProtectionModal } from './components/PinProtectionModal';
 import { MenuManagementModal } from './components/Menu/MenuManagementModal';
+import { MenuQRCodeModal } from './components/Menu/MenuQRCodeModal';
+import { PublicMenuPage } from './components/PublicMenu/PublicMenuPage';
 
 const AppContent: React.FC = () => {
   const { isAuthenticated, activeTab, effectiveDeviceMode, uiDensity, pinProtectionModal, closePinModal } = useRestaurant();
@@ -76,6 +78,7 @@ const AppContent: React.FC = () => {
       <PaymentModal />
       <FormSettingsModal />
       <MenuManagementModal />
+      <MenuQRCodeModal />
       {pinProtectionModal && (
         <PinProtectionModal
           isOpen={pinProtectionModal.isOpen}
@@ -90,6 +93,14 @@ const AppContent: React.FC = () => {
 };
 
 export default function App() {
+  const isPublicMenuRoute =
+    typeof window !== 'undefined' &&
+    /^\/menu(\/|$)/i.test(window.location.pathname);
+
+  if (isPublicMenuRoute) {
+    return <PublicMenuPage />;
+  }
+
   return (
     <RestaurantProvider>
       <AppContent />

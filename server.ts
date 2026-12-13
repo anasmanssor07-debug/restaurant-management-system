@@ -14,6 +14,8 @@ import {
   query,
   where
 } from 'firebase/firestore';
+import { INITIAL_MENU_ITEMS, MENU_CATEGORIES } from './src/data/menuData';
+import { INITIAL_TABLES } from './src/data/initialData';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -62,28 +64,21 @@ const DEFAULT_ACCOUNTS: any[] = [];
 
 function generateDefaultRestaurantData(restaurantName: string = 'Restaurant') {
   return {
+    menuItems: INITIAL_MENU_ITEMS.map(item => ({ ...item })),
     orders: [],
     stockMovements: [],
-    tables: [
-      // Salle Principale
-      { id: 1, number: 1, seats: 2, section: 'Salle Principale', status: 'available' },
-      { id: 2, number: 2, seats: 4, section: 'Salle Principale', status: 'available' },
-      { id: 3, number: 3, seats: 4, section: 'Salle Principale', status: 'available' },
-      { id: 4, number: 4, seats: 6, section: 'Salle Principale', status: 'available' },
-      { id: 5, number: 5, seats: 2, section: 'Salle Principale', status: 'available' },
-      { id: 6, number: 6, seats: 8, section: 'Salle Principale', status: 'available' },
-      // Terrasse
-      { id: 7, number: 7, seats: 2, section: 'Terrasse', status: 'available' },
-      { id: 8, number: 8, seats: 4, section: 'Terrasse', status: 'available' },
-      { id: 9, number: 9, seats: 4, section: 'Terrasse', status: 'available' },
-      { id: 10, number: 10, seats: 6, section: 'Terrasse', status: 'available' },
-      { id: 11, number: 11, seats: 2, section: 'Terrasse', status: 'available' },
-      { id: 12, number: 12, seats: 4, section: 'Terrasse', status: 'available' },
-      // Salon VIP
-      { id: 13, number: 13, seats: 6, section: 'Salon VIP', status: 'available' },
-      { id: 14, number: 14, seats: 10, section: 'Salon VIP', status: 'available' },
-      { id: 15, number: 15, seats: 4, section: 'Salon VIP', status: 'available' },
-    ],
+    tables: INITIAL_TABLES.map(t => ({
+      ...t,
+      section:
+        t.section === 'Main Hall'
+          ? 'Salle Principale'
+          : t.section === 'Terrace'
+          ? 'Terrasse'
+          : t.section === 'VIP Lounge'
+          ? 'Salon VIP'
+          : t.section,
+      status: 'available' as const
+    })),
     inventory: [
       { id: 'inv-1', name: 'Café Arabica Grains', category: 'Beverages & Coffee', quantity: 18.5, unit: 'kg', minThreshold: 5.0, unitCost: 140, lastRestocked: '2026-08-10' },
       { id: 'inv-2', name: 'Lait Entier Pasteurisé', category: 'Dairy & Cheese', quantity: 42, unit: 'L', minThreshold: 15, unitCost: 11, lastRestocked: '2026-08-12' },
@@ -368,6 +363,145 @@ async function deleteAccountFromCentral(restaurantId: string): Promise<boolean> 
   }
 
   return true;
+}
+
+function sanitizeForFirestore<T>(data: T): T {
+  try {
+    return JSON.parse(
+      JSON.stringify(data, (_key, value) => (value === undefined ? null : value))
+    );
+  } catch {
+    return data;
+  }
+}
+
+async function getCentralRestaurantData(username: string): Promise<any> {
+  const cleanUsername = (username || '').toLowerCase().trim();
+  if (!cleanUsername) return generateDefaultRestaurantData('Restaurant');
+
+  const db = loadDB();
+  let localData = db.restaurantData[cleanUsername] || null;
+  let cloudData: any = null;
+
+  if (firestoreDb) {
+    try {
+      const docRef = doc(firestoreDb, 'restaurant_data', cleanUsername);
+      const snap = await getDoc(docRef);
+      if (snap.exists()) {
+        cloudData = snap.data();
+      }
+    } catch (e) {
+      console.warn('Firestore restaurant_data fetch notice in server:', e);
+    }
+  }
+
+  let selected: any = null;
+  if (cloudData && localData) {
+    const cloudTime = new Date(cloudData.updatedAt || cloudData.lastUpdated || 0).getTime();
+    const localTime = new Date(localData.updatedAt || localData.lastUpdated || 0).getTime();
+    selected = cloudTime >= localTime ? { ...localData, ...cloudData } : { ...cloudData, ...localData };
+  } else {
+    selected = cloudData || localData;
+  }
+
+  if (!selected) {
+    const acc = db.accounts.find(a => (a.username || '').toLowerCase() === cleanUsername);
+    selected = generateDefaultRestaurantData(acc ? acc.restaurantName : cleanUsername);
+    db.restaurantData[cleanUsername] = selected;
+    saveDB(db);
+    if (firestoreDb) {
+      try {
+        await setDoc(
+          doc(firestoreDb, 'restaurant_data', cleanUsername),
+          sanitizeForFirestore({ ...selected, username: cleanUsername, lastUpdated: selected.updatedAt }),
+          { merge: true }
+        );
+      } catch {}
+    }
+    return selected;
+  }
+
+  const defaults = generateDefaultRestaurantData(cleanUsername);
+  const normalized = {
+    ...defaults,
+    ...selected,
+    menuItems: Array.isArray(selected.menuItems) ? selected.menuItems : defaults.menuItems,
+    tables: Array.isArray(selected.tables) && selected.tables.length > 0 ? selected.tables : defaults.tables,
+    orders: Array.isArray(selected.orders) ? selected.orders : [],
+    inventory: Array.isArray(selected.inventory) ? selected.inventory : defaults.inventory,
+    stockMovements: Array.isArray(selected.stockMovements) ? selected.stockMovements : [],
+    financialSummary: selected.financialSummary || defaults.financialSummary,
+    updatedAt: selected.updatedAt || selected.lastUpdated || new Date().toISOString()
+  };
+
+  db.restaurantData[cleanUsername] = normalized;
+  saveDB(db);
+  return normalized;
+}
+
+async function saveCentralRestaurantData(username: string, dataPayload: any): Promise<any> {
+  const cleanUsername = (username || '').toLowerCase().trim();
+  const timestamp = dataPayload?.updatedAt || new Date().toISOString();
+  const db = loadDB();
+  const existing = db.restaurantData[cleanUsername] || generateDefaultRestaurantData(cleanUsername);
+
+  const merged = {
+    ...existing,
+    ...dataPayload,
+    username: cleanUsername,
+    updatedAt: timestamp,
+    lastUpdated: timestamp
+  };
+
+  db.restaurantData[cleanUsername] = merged;
+  saveDB(db);
+
+  if (firestoreDb) {
+    try {
+      const docRef = doc(firestoreDb, 'restaurant_data', cleanUsername);
+      await setDoc(docRef, sanitizeForFirestore(merged), { merge: true });
+    } catch (e) {
+      console.warn('Firestore restaurant_data save notice in server:', e);
+    }
+  }
+
+  return merged;
+}
+
+function toPublicEstablishmentSummary(acc: any) {
+  return {
+    id: acc.id,
+    username: acc.username,
+    restaurantName: acc.restaurantName,
+    tagline: acc.tagline || 'Restaurant & Café Lounge',
+    currency: acc.currency || 'DH',
+    address: acc.address || '',
+    initials: acc.initials || 'R',
+    brandColor: acc.brandColor || 'yellow'
+  };
+}
+
+async function resolvePublicRestaurant(usernameOrId?: string) {
+  const allAccounts = await getCentralAccounts();
+  const approvedAccounts = allAccounts.filter(a => a && a.status === 'approved');
+  const cleanKey = (usernameOrId || '').trim().toLowerCase();
+
+  if (cleanKey) {
+    const matched = approvedAccounts.find(
+      a =>
+        (a.username || '').toLowerCase() === cleanKey ||
+        (a.id || '').toLowerCase() === cleanKey
+    );
+    return {
+      restaurant: matched || null,
+      approvedSummaries: approvedAccounts.map(toPublicEstablishmentSummary)
+    };
+  }
+
+  return {
+    restaurant: approvedAccounts[0] || null,
+    approvedSummaries: approvedAccounts.map(toPublicEstablishmentSummary)
+  };
 }
 
 // ---------------- API ROUTES ----------------
@@ -744,9 +878,8 @@ app.post('/api/accounts/login', async (req, res) => {
     });
   }
 
-  // Fetch restaurant scoped data
-  const db = loadDB();
-  const restaurantData = db.restaurantData[matched.username.toLowerCase()] || null;
+  // Fetch restaurant scoped data from central database (Firestore + cache)
+  const restaurantData = await getCentralRestaurantData(matched.username);
 
   res.json({
     success: true,
@@ -848,7 +981,7 @@ function broadcastToRestaurant(username: string, eventData: any) {
 }
 
 // SSE stream endpoint for instant multi-device synchronization (PC, mobile, tablet, kitchen screen)
-app.get('/api/restaurants/:username/stream', (req, res) => {
+app.get('/api/restaurants/:username/stream', async (req, res) => {
   const username = (req.params.username || '').toLowerCase().trim();
   if (!username) {
     return res.status(400).end();
@@ -866,9 +999,8 @@ app.get('/api/restaurants/:username/stream', (req, res) => {
   const clientSet = sseClients.get(username)!;
   clientSet.add(res);
 
-  // Send initial data immediately
-  const db = loadDB();
-  const currentData = db.restaurantData[username] || null;
+  // Send initial data immediately from central database
+  const currentData = await getCentralRestaurantData(username);
   res.write(`data: ${JSON.stringify({ type: 'connected', data: currentData, timestamp: new Date().toISOString() })}\n\n`);
 
   // Periodic heartbeat ping to keep connection open through reverse proxy and Cloud Run
@@ -889,75 +1021,321 @@ app.get('/api/restaurants/:username/stream', (req, res) => {
   });
 });
 
-// Get restaurant scoped data (orders, inventory, tables, stockMovements, etc.)
-app.get('/api/restaurants/:username/data', (req, res) => {
-  const username = (req.params.username || '').toLowerCase();
-  const db = loadDB();
-  let data = db.restaurantData[username];
-
-  if (!data) {
-    const acc = db.accounts.find(a => (a.username || '').toLowerCase() === username);
-    data = generateDefaultRestaurantData(acc ? acc.restaurantName : username);
-    db.restaurantData[username] = data;
-    saveDB(db);
-  }
-
+// Get restaurant scoped data (orders, inventory, tables, stockMovements, menuItems)
+app.get('/api/restaurants/:username/data', async (req, res) => {
+  const username = (req.params.username || '').toLowerCase().trim();
+  const data = await getCentralRestaurantData(username);
   res.json({ success: true, data });
 });
 
 // Save restaurant scoped data
-app.post('/api/restaurants/:username/data', (req, res) => {
-  const username = (req.params.username || '').toLowerCase();
+app.post('/api/restaurants/:username/data', async (req, res) => {
+  const username = (req.params.username || '').toLowerCase().trim();
   const payload = req.body;
-
-  const db = loadDB();
-  const timestamp = payload.updatedAt || new Date().toISOString();
-  db.restaurantData[username] = {
-    ...(db.restaurantData[username] || generateDefaultRestaurantData(username)),
-    ...payload,
-    updatedAt: timestamp
-  };
-  saveDB(db);
+  const saved = await saveCentralRestaurantData(username, payload);
 
   // Broadcast in real-time to all connected devices (especially Kitchen & Bar displays)
   broadcastToRestaurant(username, {
     type: 'data_updated',
-    data: db.restaurantData[username],
+    data: saved,
+    updatedAt: saved.updatedAt
+  });
+
+  res.json({ success: true, updatedAt: saved.updatedAt });
+});
+
+// Dedicated fast endpoint for immediate orders sync
+app.post('/api/restaurants/:username/orders', async (req, res) => {
+  const username = (req.params.username || '').toLowerCase().trim();
+  const { orders, tables } = req.body;
+
+  const existing = await getCentralRestaurantData(username);
+  const timestamp = new Date().toISOString();
+  const updatedPayload: any = {
+    ...existing,
+    updatedAt: timestamp
+  };
+  if (Array.isArray(orders)) {
+    updatedPayload.orders = orders;
+  }
+  if (Array.isArray(tables)) {
+    updatedPayload.tables = tables;
+  }
+
+  const saved = await saveCentralRestaurantData(username, updatedPayload);
+
+  // Instant broadcast to all screens
+  broadcastToRestaurant(username, {
+    type: 'orders_update',
+    orders: saved.orders,
+    tables: saved.tables,
     updatedAt: timestamp
   });
 
   res.json({ success: true, updatedAt: timestamp });
 });
 
-// Dedicated fast endpoint for immediate orders sync
-app.post('/api/restaurants/:username/orders', (req, res) => {
-  const username = (req.params.username || '').toLowerCase().trim();
-  const { orders, tables } = req.body;
+// ---------------- PUBLIC QR MENU & CUSTOMER ORDERING ENDPOINTS ----------------
 
-  const db = loadDB();
-  if (!db.restaurantData[username]) {
-    db.restaurantData[username] = generateDefaultRestaurantData(username);
+// Read-only public menu endpoint (NEVER returns PINs, staff info, finances, or existing orders)
+app.get(['/api/public/menu', '/api/public/menu/:username'], async (req, res) => {
+  try {
+    const requestedKey = (req.params.username || (req.query.r as string) || '').trim();
+    const { restaurant, approvedSummaries } = await resolvePublicRestaurant(requestedKey);
+
+    if (!restaurant) {
+      return res.status(404).json({
+        error: requestedKey
+          ? "Le menu de cet établissement est introuvable ou n'est pas encore actif."
+          : "Aucun établissement public disponible pour le moment."
+      });
+    }
+
+    const restData = await getCentralRestaurantData(restaurant.username);
+    const rawMenu = Array.isArray(restData.menuItems) ? restData.menuItems : INITIAL_MENU_ITEMS;
+
+    const publicMenuItems = rawMenu
+      .filter((item: any) => item && item.isAvailable !== false)
+      .map((item: any) => ({
+        id: String(item.id),
+        name: String(item.name),
+        category: String(item.category || 'Autres'),
+        price: Math.round(Number(item.price || 0) * 100) / 100,
+        description: item.description ? String(item.description) : '',
+        image: item.image ? String(item.image) : undefined,
+        options: Array.isArray(item.options) ? item.options.map((o: any) => String(o)) : undefined,
+        isChefSpecial: Boolean(item.isChefSpecial || item.isSpecial)
+      }));
+
+    // Preserve default category order then append custom categories from menu items
+    const itemCategories = Array.from(new Set(publicMenuItems.map((i: any) => i.category)));
+    const orderedCategories = [
+      ...MENU_CATEGORIES.filter(cat => cat !== 'Tous' && itemCategories.includes(cat)),
+      ...itemCategories.filter(cat => !MENU_CATEGORIES.includes(cat as any))
+    ];
+
+    const rawTables =
+      Array.isArray(restData.tables) && restData.tables.length > 0 ? restData.tables : INITIAL_TABLES;
+    const publicTables = rawTables
+      .map((t: any) => ({
+        id: Number(t.id),
+        number: Number(t.number),
+        seats: Number(t.seats || 4),
+        section:
+          t.section === 'Main Hall'
+            ? 'Salle Principale'
+            : t.section === 'Terrace'
+            ? 'Terrasse'
+            : t.section === 'VIP Lounge'
+            ? 'Salon VIP'
+            : String(t.section || 'Salle Principale')
+      }))
+      .sort((a: any, b: any) => a.number - b.number);
+
+    return res.json({
+      success: true,
+      restaurant: toPublicEstablishmentSummary(restaurant),
+      availableRestaurants: !requestedKey ? approvedSummaries : undefined,
+      categories: ['Tous', ...orderedCategories],
+      menuItems: publicMenuItems,
+      tables: publicTables
+    });
+  } catch (err) {
+    console.error('Public menu fetch error:', err);
+    return res.status(500).json({ error: "Impossible de charger le menu public." });
   }
+});
 
-  const timestamp = new Date().toISOString();
-  if (Array.isArray(orders)) {
-    db.restaurantData[username].orders = orders;
+// Public customer order creation with strict server-side price verification & table linking
+app.post('/api/public/menu/:username/orders', async (req, res) => {
+  try {
+    const requestedKey = (req.params.username || '').trim();
+    const { restaurant } = await resolvePublicRestaurant(requestedKey);
+
+    if (!restaurant) {
+      return res.status(404).json({
+        error: "Établissement introuvable ou non actif."
+      });
+    }
+
+    const tableNumber = Number(req.body?.tableNumber);
+    if (!Number.isInteger(tableNumber) || tableNumber <= 0) {
+      return res.status(400).json({
+        error: "Veuillez sélectionner un numéro de table valide."
+      });
+    }
+
+    const rawItems = req.body?.items;
+    if (!Array.isArray(rawItems) || rawItems.length === 0) {
+      return res.status(400).json({
+        error: "Votre panier est vide."
+      });
+    }
+    if (rawItems.length > 50) {
+      return res.status(400).json({
+        error: "Trop d'articles différents dans une seule commande (maximum 50)."
+      });
+    }
+
+    const restData = await getCentralRestaurantData(restaurant.username);
+    const restaurantTables =
+      Array.isArray(restData.tables) && restData.tables.length > 0 ? restData.tables : INITIAL_TABLES;
+    const validTable = restaurantTables.some((t: any) => Number(t.number) === tableNumber);
+    if (!validTable) {
+      return res.status(400).json({
+        error: `La Table ${tableNumber} n'existe pas dans cet établissement.`
+      });
+    }
+
+    const authoritativeMenu = Array.isArray(restData.menuItems) ? restData.menuItems : INITIAL_MENU_ITEMS;
+    const menuMap = new Map<string, any>();
+    for (const m of authoritativeMenu) {
+      if (m && m.id) {
+        menuMap.set(String(m.id), m);
+      }
+    }
+
+    const verifiedItems: any[] = [];
+    let subtotal = 0;
+
+    for (let idx = 0; idx < rawItems.length; idx++) {
+      const entry = rawItems[idx];
+      const menuItemId = String(entry?.menuItemId || '').trim();
+      const quantity = Number(entry?.quantity);
+
+      if (!menuItemId) {
+        return res.status(400).json({ error: "Identifiant de plat manquant dans le panier." });
+      }
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
+        return res.status(400).json({ error: "Quantité invalide (doit être entre 1 et 50)." });
+      }
+
+      const menuItem = menuMap.get(menuItemId);
+      if (!menuItem) {
+        return res.status(400).json({ error: "Un article du panier n'existe plus dans le menu." });
+      }
+      if (menuItem.isAvailable === false) {
+        return res.status(400).json({
+          error: `Désolé, "${menuItem.name}" n'est plus disponible actuellement.`
+        });
+      }
+
+      let selectedOption: string | undefined;
+      if (Array.isArray(menuItem.options) && menuItem.options.length > 0 && entry?.selectedOption) {
+        const candidateOpt = String(entry.selectedOption).trim();
+        if (!menuItem.options.includes(candidateOpt)) {
+          return res.status(400).json({
+            error: `Option invalide pour "${menuItem.name}".`
+          });
+        }
+        selectedOption = candidateOpt;
+      }
+
+      const customNotes =
+        typeof entry?.customNotes === 'string' && entry.customNotes.trim()
+          ? entry.customNotes.trim().slice(0, 140)
+          : undefined;
+
+      // Authoritative price strictly computed on the server (never trusts client price)
+      const authoritativePrice = Math.round(Number(menuItem.price || 0) * 100) / 100;
+      if (!Number.isFinite(authoritativePrice) || authoritativePrice < 0) {
+        return res.status(400).json({ error: `Prix invalide pour "${menuItem.name}".` });
+      }
+
+      subtotal = Math.round((subtotal + authoritativePrice * quantity) * 100) / 100;
+
+      verifiedItems.push({
+        id: `oi-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        menuItemId: String(menuItem.id),
+        name: String(menuItem.name),
+        price: authoritativePrice,
+        quantity,
+        ...(selectedOption ? { selectedOption } : {}),
+        ...(customNotes ? { customNotes } : {})
+      });
+    }
+
+    const total = subtotal;
+    const customerName =
+      typeof req.body?.customerName === 'string' && req.body.customerName.trim()
+        ? req.body.customerName.trim().slice(0, 60)
+        : `Client Table ${tableNumber}`;
+    const notes =
+      typeof req.body?.notes === 'string' && req.body.notes.trim()
+        ? req.body.notes.trim().slice(0, 240)
+        : '';
+
+    const existingOrders = Array.isArray(restData.orders) ? restData.orders : [];
+    const nextOrderNum =
+      existingOrders.length > 0
+        ? Math.max(...existingOrders.map((o: any) => Number(o.orderNumber) || 100)) + 1
+        : 101;
+    const nowIso = new Date().toISOString();
+
+    const newOrder = {
+      id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderNumber: nextOrderNum,
+      customerName,
+      tableNumber,
+      items: verifiedItems,
+      subtotal,
+      discount: 0,
+      total,
+      status: 'new' as const,
+      paymentStatus: 'unpaid' as const,
+      notes,
+      createdBy: `Menu QR · Table ${tableNumber}`,
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+
+    const updatedOrders = [newOrder, ...existingOrders];
+    const updatedTables = restaurantTables.map((t: any) =>
+      Number(t.number) === tableNumber
+        ? { ...t, status: 'occupied', currentOrderId: newOrder.id }
+        : t
+    );
+
+    const updatedFinancialSummary = {
+      ...(restData.financialSummary || generateDefaultRestaurantData(restaurant.restaurantName).financialSummary),
+      totalOrdersToday: updatedOrders.length
+    };
+
+    await saveCentralRestaurantData(restaurant.username, {
+      ...restData,
+      orders: updatedOrders,
+      tables: updatedTables,
+      financialSummary: updatedFinancialSummary,
+      updatedAt: nowIso
+    });
+
+    broadcastToRestaurant(restaurant.username, {
+      type: 'orders_update',
+      orders: updatedOrders,
+      tables: updatedTables,
+      updatedAt: nowIso
+    });
+
+    return res.status(201).json({
+      success: true,
+      order: {
+        id: newOrder.id,
+        orderNumber: newOrder.orderNumber,
+        customerName: newOrder.customerName,
+        tableNumber: newOrder.tableNumber,
+        items: newOrder.items,
+        subtotal: newOrder.subtotal,
+        total: newOrder.total,
+        status: newOrder.status,
+        notes: newOrder.notes,
+        createdAt: newOrder.createdAt,
+        currency: restaurant.currency || 'DH'
+      }
+    });
+  } catch (err) {
+    console.error('Public order creation error:', err);
+    return res.status(500).json({ error: "Erreur lors de l'enregistrement de votre commande." });
   }
-  if (Array.isArray(tables)) {
-    db.restaurantData[username].tables = tables;
-  }
-  db.restaurantData[username].updatedAt = timestamp;
-  saveDB(db);
-
-  // Instant broadcast to all screens
-  broadcastToRestaurant(username, {
-    type: 'orders_update',
-    orders: db.restaurantData[username].orders,
-    tables: db.restaurantData[username].tables,
-    updatedAt: timestamp
-  });
-
-  res.json({ success: true, updatedAt: timestamp });
 });
 
 // ---------------- VITE & STATIC SERVING ----------------

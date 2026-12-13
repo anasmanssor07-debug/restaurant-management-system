@@ -18,7 +18,8 @@ import {
   Check,
   X,
   Sparkles,
-  Layers
+  Layers,
+  QrCode
 } from 'lucide-react';
 
 export const TablesView: React.FC = () => {
@@ -32,7 +33,8 @@ export const TablesView: React.FC = () => {
     clearTable,
     openPosForTable,
     setPaymentOrder,
-    currentRestaurant
+    currentRestaurant,
+    openQrModal
   } = useRestaurant();
 
   const currencySymbol = currentRestaurant.currency || 'DH';
@@ -185,6 +187,15 @@ export const TablesView: React.FC = () => {
             ))}
           </div>
 
+          {/* QR Codes Tables Button */}
+          <button
+            onClick={() => openQrModal(null)}
+            className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all flex items-center gap-1.5 shrink-0"
+          >
+            <QrCode className="w-4 h-4" />
+            <span>QR Codes Tables</span>
+          </button>
+
           {/* Add Table Button */}
           <button
             onClick={openAddTableModal}
@@ -257,6 +268,15 @@ export const TablesView: React.FC = () => {
                       >
                         {isOccupied ? 'Occupée' : isReserved ? 'Réservée' : 'Disponible'}
                       </span>
+
+                      {/* QR Code for this Table */}
+                      <button
+                        onClick={() => openQrModal(table.number)}
+                        title={`QR Code Menu pour Table ${table.number}`}
+                        className="p-1 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        <QrCode className="w-3.5 h-3.5" />
+                      </button>
 
                       {/* Quick Edit button */}
                       <button

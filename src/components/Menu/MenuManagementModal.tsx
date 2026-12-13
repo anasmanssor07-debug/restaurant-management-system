@@ -20,7 +20,8 @@ import {
   CheckCircle2,
   HelpCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  QrCode
 } from 'lucide-react';
 
 export const MenuManagementModal: React.FC = () => {
@@ -33,7 +34,8 @@ export const MenuManagementModal: React.FC = () => {
     replaceEntireMenu,
     resetMenuToDefaults,
     isMenuManagementOpen,
-    setIsMenuManagementOpen
+    setIsMenuManagementOpen,
+    openQrModal
   } = useRestaurant();
 
   const currencySymbol = currentRestaurant.currency || 'DH';
@@ -388,6 +390,17 @@ Burger Gourmet Maison;Plats & Brochettes;70;Steak haché pur bœuf, cheddar fond
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMenuManagementOpen(false);
+                openQrModal(null);
+              }}
+              className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5"
+            >
+              <QrCode className="w-4 h-4" />
+              <span className="hidden sm:inline">QR Code Menu Public</span>
+            </button>
             <button
               onClick={() => setIsMenuManagementOpen(false)}
               className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl hover:bg-slate-200/50 dark:hover:bg-zinc-800 transition-colors"

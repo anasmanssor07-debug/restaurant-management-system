@@ -117,6 +117,10 @@ interface RestaurantContextType {
   // Menu state & CRUD
   isMenuManagementOpen: boolean;
   setIsMenuManagementOpen: (open: boolean) => void;
+  isQrMenuModalOpen: boolean;
+  setIsQrMenuModalOpen: (open: boolean) => void;
+  qrModalTableNumber: number | null;
+  openQrModal: (tableNumber?: number | null) => void;
   menuItems: MenuItem[];
   addMenuItem: (item: Omit<MenuItem, 'id'>) => void;
   updateMenuItem: (id: string, data: Partial<MenuItem>) => void;
@@ -702,8 +706,15 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [currentRestaurant.username]
   );
 
-  // Menu Management Modal State
+  // Menu Management & Public QR Modal State
   const [isMenuManagementOpen, setIsMenuManagementOpen] = useState(false);
+  const [isQrMenuModalOpen, setIsQrMenuModalOpen] = useState(false);
+  const [qrModalTableNumber, setQrModalTableNumber] = useState<number | null>(null);
+
+  const openQrModal = (tableNumber: number | null = null) => {
+    setQrModalTableNumber(tableNumber ?? null);
+    setIsQrMenuModalOpen(true);
+  };
 
   // Security PINs for sections
   const ordersStockPin = currentRestaurant.ordersPin || currentRestaurant.ordersStockPin || '1212';
@@ -2207,6 +2218,10 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         requestSettingsAccess,
         isMenuManagementOpen,
         setIsMenuManagementOpen,
+        isQrMenuModalOpen,
+        setIsQrMenuModalOpen,
+        qrModalTableNumber,
+        openQrModal,
         menuItems,
         addMenuItem,
         updateMenuItem,
