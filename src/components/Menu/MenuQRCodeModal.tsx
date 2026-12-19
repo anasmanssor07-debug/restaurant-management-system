@@ -20,7 +20,9 @@ import {
   Link2,
   Plus,
   Trash2,
-  UtensilsCrossed
+  UtensilsCrossed,
+  RefreshCw,
+  CheckCircle2
 } from 'lucide-react';
 
 interface SavedCustomQrLink {
@@ -201,6 +203,15 @@ export const MenuQRCodeModal: React.FC = () => {
   const [categoryQrMap, setCategoryQrMap] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
 
+  // Live reachability state for the configured HTTPS menu URL
+  const [serverCheck, setServerCheck] = useState<{
+    url: string;
+    state: 'idle' | 'checking' | 'ok' | 'error';
+    status: number;
+    reason: string;
+  }>({ url: '', state: 'idle', status: 0, reason: '' });
+  const [checkNonce, setCheckNonce] = useState(0);
+
   // Custom links tab state
   const [customTitle, setCustomTitle] = useState<string>('Avis Google 5★');
   const [customSubtitle, setCustomSubtitle] = useState<string>('Partagez votre expérience chez nous');
@@ -243,6 +254,34 @@ export const MenuQRCodeModal: React.FC = () => {
     }
   }, [storageKey, customLinksKey, currentOrigin, isPrivatePreviewHost, currentRestaurant.publicMenuBaseUrl]);
 
+  // Query same-server metadata (/api/public/server-info) for PUBLIC_URL or reverse-proxy HTTPS origin
+  useEffect(() => {
+    if (!isQrMenuModalOpen) return;
+    let cancelled = false;
+    fetch('/api/public/server-info')
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (cancelled || !data) return;
+        const candidate =
+          data.configuredPublicUrl && isValidPublishedOrigin(data.configuredPublicUrl)
+            ? extractCleanBaseUrl(data.configuredPublicUrl)
+            : !data.isPreviewProxy && data.requestOrigin && isValidPublishedOrigin(data.requestOrigin)
+            ? extractCleanBaseUrl(data.requestOrigin)
+            : '';
+        if (candidate) {
+          setPublicBaseUrl(prev => {
+            if (prev && isValidPublishedOrigin(prev)) return prev;
+            persistValidPublishedUrl(candidate);
+            return candidate;
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isQrMenuModalOpen]);
+
   // Sync initial table selection when opened from TablesView
   useEffect(() => {
     if (isQrMenuModalOpen) {
@@ -279,6 +318,43 @@ export const MenuQRCodeModal: React.FC = () => {
     () => Boolean(normalizedBaseUrl) && isValidPublishedOrigin(normalizedBaseUrl),
     [normalizedBaseUrl]
   );
+
+  // Check if the configured public HTTPS server actually responds (prevents printing QR codes for 503/404 URLs)
+  useEffect(() => {
+    if (!isQrMenuModalOpen || !hasValidPublishedUrl || !normalizedBaseUrl) {
+      setServerCheck({ url: '', state: 'idle', status: 0, reason: '' });
+      return;
+    }
+    let cancelled = false;
+    setServerCheck({ url: normalizedBaseUrl, state: 'checking', status: 0, reason: 'Vérification du serveur en cours...' });
+    const timer = setTimeout(() => {
+      fetch(`/api/public/check-url?url=${encodeURIComponent(normalizedBaseUrl)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (cancelled) return;
+          setServerCheck({
+            url: normalizedBaseUrl,
+            state: data?.reachable ? 'ok' : 'error',
+            status: Number(data?.status || 0),
+            reason: String(data?.reason || (data?.reachable ? 'Serveur en ligne' : 'Serveur inaccessible'))
+          });
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setServerCheck({
+            url: normalizedBaseUrl,
+            state: 'error',
+            status: 0,
+            reason: 'Impossible de vérifier le serveur actuellement.'
+          });
+        });
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isQrMenuModalOpen, hasValidPublishedUrl, normalizedBaseUrl, checkNonce]);
 
   const effectiveHostIsPreview = useMemo(() => {
     if (!normalizedBaseUrl) return isPrivatePreviewHost;
@@ -633,7 +709,63 @@ export const MenuQRCodeModal: React.FC = () => {
 
         {/* Body */}
         <div className="qr-print-body p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
-          {/* Warning when running on preview or missing permanent HTTPS URL (only on Menu tabs) */}
+          {/* Live server reachability status (only on Menu tabs) */}
+          {!effectiveHostIsPreview && hasValidPublishedUrl && (viewMode === 'single' || viewMode === 'all-tables') && (
+            serverCheck.state === 'error' ? (
+              <div className="print-hide-area bg-rose-50 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/40 rounded-2xl p-3.5 text-xs text-rose-950 dark:text-rose-200 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1 min-w-0">
+                    <p className="font-bold">
+                      Serveur hors ligne ({serverCheck.status ? `HTTP ${serverCheck.status}` : 'inaccessible'}) — Ne pas imprimer ce QR code
+                    </p>
+                    <p className="text-[11px] opacity-95 leading-relaxed">
+                      <code className="font-mono break-all">{normalizedBaseUrl}/menu</code> renvoie actuellement : <strong>{serverCheck.reason}</strong>.
+                      Publiez une nouvelle version de votre application (ou saisissez une autre URL HTTPS active) puis cliquez sur <strong>Retester</strong>.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCheckNonce(n => n + 1)}
+                  className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] flex items-center gap-1 shrink-0"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Retester</span>
+                </button>
+              </div>
+            ) : serverCheck.state === 'ok' ? (
+              <div className="print-hide-area bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 rounded-2xl p-3.5 text-xs text-emerald-950 dark:text-emerald-200 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="font-bold">
+                      Serveur en ligne (HTTP {serverCheck.status}) : <code className="font-mono break-all">{normalizedBaseUrl}/menu</code>
+                    </p>
+                    <p className="text-[11px] opacity-90">
+                      Le QR code est prêt à être scanné sur téléphone. L'interface de gestion (<code className="font-mono">/</code>) reste protégée.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCheckNonce(n => n + 1)}
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-900 dark:text-emerald-200 font-bold text-[11px] flex items-center gap-1 shrink-0"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Tester</span>
+                </button>
+              </div>
+            ) : (
+              <div className="print-hide-area bg-slate-100 dark:bg-zinc-800/70 border border-slate-200 dark:border-zinc-700 rounded-2xl p-3.5 text-xs text-slate-700 dark:text-zinc-200 flex items-center gap-2.5">
+                <RefreshCw className="w-4 h-4 text-amber-600 dark:text-yellow-400 animate-spin shrink-0" />
+                <p className="font-semibold">
+                  Vérification de la disponibilité de <code className="font-mono break-all">{normalizedBaseUrl}/menu</code>...
+                </p>
+              </div>
+            )
+          )}
+
           {(!hasValidPublishedUrl || effectiveHostIsPreview) && (viewMode === 'single' || viewMode === 'all-tables') && (
             <div className="print-hide-area bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 rounded-2xl p-3.5 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
@@ -642,9 +774,8 @@ export const MenuQRCodeModal: React.FC = () => {
                   URL HTTPS publique requise pour les QR Codes du menu (/menu)
                 </p>
                 <p className="text-[11px] opacity-90 leading-relaxed">
-                  L'éditeur utilise un lien d'aperçu privé (<code className="font-mono">ais-dev-...</code>) bloqué par les téléphones.
-                  Publiez l'app ou collez votre URL HTTPS publique (<code className="font-mono">https://...</code>) ci-dessous.
-                  Vous pouvez déjà utiliser l'onglet <strong>Autres Liens</strong> pour tout lien externe, et <strong>Tester le Menu Client</strong> pour tester la carte sans erreur.
+                  Le menu <code className="font-mono">/menu</code> est déjà hébergé sur le même serveur que ce système, mais l'éditeur utilise un lien privé (<code className="font-mono">ais-dev-...</code>) bloqué par les téléphones.
+                  Publiez ce serveur ou collez son URL HTTPS publique (<code className="font-mono">https://...</code>) ci-dessous (ou définissez <code className="font-mono">PUBLIC_URL</code> sur le serveur).
                 </p>
               </div>
             </div>
@@ -689,6 +820,12 @@ export const MenuQRCodeModal: React.FC = () => {
                 <p className="text-xs text-slate-500 dark:text-zinc-400">
                   Consultez la carte et envoyez votre commande directement en cuisine.
                 </p>
+
+                {hasValidPublishedUrl && serverCheck.state === 'error' && (
+                  <p className="print-hide-area text-[11px] font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl px-3 py-2">
+                    Attention : ce lien renvoie actuellement {serverCheck.status ? `HTTP ${serverCheck.status}` : 'une erreur'}. Republiez le serveur avant d'imprimer.
+                  </p>
+                )}
               </div>
 
               {/* Configuration & Actions */}

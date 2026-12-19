@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs';
+import dns from 'dns';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore,
@@ -28,6 +29,7 @@ const isProductionMode =
   process.env.NODE_ENV === 'production' || isBundledServer || isCloudRunProd;
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = isProductionMode ? Number(process.env.PORT) || 3000 : 3000;
 
 app.use(express.json({ limit: '25mb' }));
@@ -193,7 +195,9 @@ function loadDB(): RestaurantDB {
 
 function saveDB(data: RestaurantDB) {
   try {
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+    const tmpFile = `${DB_FILE}.tmp.${process.pid}`;
+    fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf-8');
+    fs.renameSync(tmpFile, DB_FILE);
   } catch (err) {
     console.error('Error writing DB_FILE:', err);
   }
@@ -1094,6 +1098,179 @@ app.post('/api/restaurants/:username/orders', async (req, res) => {
 
 // ---------------- PUBLIC QR MENU & CUSTOMER ORDERING ENDPOINTS ----------------
 
+const isPrivateOrPreviewHostname = (hostname: string): boolean => {
+  const h = (hostname || '').toLowerCase().trim().replace(/^\[|\]$/g, '');
+  if (
+    !h ||
+    h.startsWith('ais-dev-') ||
+    h === 'localhost' ||
+    h === '127.0.0.1' ||
+    h === '0.0.0.0' ||
+    h === '::1' ||
+    h.endsWith('.local')
+  ) {
+    return true;
+  }
+  if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  if (/^169\.254\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+  const match172 = h.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
+  if (match172 && Number(match172[1]) >= 16 && Number(match172[1]) <= 31) return true;
+  return false;
+};
+
+const sanitizePublicBaseUrl = (candidate?: string): string => {
+  const raw = (candidate || '').trim();
+  if (!raw) return '';
+  try {
+    const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    const parsed = new URL(withProto);
+    if (parsed.protocol !== 'https:' || isPrivateOrPreviewHostname(parsed.hostname)) {
+      return '';
+    }
+    const cleanPath = parsed.pathname.replace(/\/menu(\/.*)?$/i, '').replace(/\/+$/, '');
+    return `${parsed.origin}${cleanPath}`;
+  } catch {
+    return '';
+  }
+};
+
+// Expose same-server origin & optional configured PUBLIC_URL for QR code generation (no secrets)
+app.get('/api/public/server-info', (req, res) => {
+  const forwardedHost = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+  const forwardedProto = (req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim();
+  const rawOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : '';
+  const hostnameOnly = forwardedHost.split(':')[0] || '';
+  const isPreviewProxy =
+    !rawOrigin ||
+    !rawOrigin.startsWith('https://') ||
+    isPrivateOrPreviewHostname(hostnameOnly);
+
+  const envCandidates = [
+    process.env.PUBLIC_URL,
+    process.env.PUBLIC_APP_URL,
+    process.env.SHARED_APP_URL,
+    process.env.APP_URL
+  ];
+  const configuredPublicUrl =
+    envCandidates.map(sanitizePublicBaseUrl).find(Boolean) || '';
+
+  res.json({
+    sameServer: true,
+    menuPath: '/menu',
+    configuredPublicUrl,
+    requestOrigin: rawOrigin,
+    isPreviewProxy
+  });
+});
+
+const isPrivateIpAddress = (ip: string): boolean => {
+  const addr = (ip || '').toLowerCase().trim().replace(/^\[|\]$/g, '');
+  if (!addr) return true;
+  if (addr.startsWith('::ffff:')) {
+    return isPrivateIpAddress(addr.slice(7));
+  }
+  if (addr === '::1' || addr === '::' || addr.startsWith('fe80:') || addr.startsWith('fc') || addr.startsWith('fd')) {
+    return true;
+  }
+  const parts = addr.split('.');
+  if (parts.length === 4 && parts.every(p => /^\d+$/.test(p))) {
+    const [a, b] = parts.map(Number);
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
+  }
+  return false;
+};
+
+// Server-side reachability check so QR modal never shows a fake "ready" status for a 503/404 host
+app.get('/api/public/check-url', async (req, res) => {
+  const raw = typeof req.query.url === 'string' ? req.query.url.trim() : '';
+  const cleanBase = sanitizePublicBaseUrl(raw);
+  if (!cleanBase) {
+    return res.status(400).json({
+      reachable: false,
+      status: 0,
+      reason: 'URL HTTPS publique invalide.'
+    });
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(cleanBase);
+  } catch {
+    return res.status(400).json({ reachable: false, status: 0, reason: 'URL invalide.' });
+  }
+
+  if (parsed.port && parsed.port !== '443') {
+    return res.status(400).json({ reachable: false, status: 0, reason: 'Seul le port HTTPS 443 est autorisé.' });
+  }
+
+  try {
+    const resolved = await dns.promises.lookup(parsed.hostname, { all: true });
+    if (!resolved.length || resolved.some(entry => isPrivateIpAddress(entry.address))) {
+      return res.status(400).json({
+        reachable: false,
+        status: 0,
+        reason: 'Adresse IP privée ou locale refusée.'
+      });
+    }
+  } catch {
+    return res.json({
+      reachable: false,
+      status: 0,
+      reason: 'Domaine introuvable (DNS).'
+    });
+  }
+
+  const probeEndpoint = async (targetPath: string) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(`${parsed.origin}${targetPath}`, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: { Accept: 'application/json, text/html' }
+      });
+      await response.body?.cancel().catch(() => {});
+      return response.status;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  try {
+    let status = await probeEndpoint('/menu');
+    if (status === 404) {
+      status = await probeEndpoint('/api/health');
+    }
+    const reachable = status >= 200 && status < 300;
+    const reason = reachable
+      ? `Serveur en ligne (HTTP ${status})`
+      : status === 503
+      ? 'HTTP 503 Service Unavailable — le serveur Cloud Run ne répond pas.'
+      : status === 404
+      ? 'HTTP 404 Not Found — aucune version publiée trouvée à cette adresse.'
+      : status >= 300 && status < 400
+      ? `Redirection détectée (HTTP ${status}) — vérifiez que le lien est public sans connexion.`
+      : `Le serveur a répondu avec HTTP ${status}.`;
+    return res.json({ reachable, status, reason });
+  } catch (err: any) {
+    const isTimeout = err?.name === 'AbortError';
+    return res.json({
+      reachable: false,
+      status: 0,
+      reason: isTimeout
+        ? 'Délai dépassé — le serveur ne répond pas.'
+        : 'Impossible de joindre le serveur HTTPS.'
+    });
+  }
+});
+
 // Read-only public menu endpoint (NEVER returns PINs, staff info, finances, or existing orders)
 app.get(['/api/public/menu', '/api/public/menu/:username'], async (req, res) => {
   try {
@@ -1359,23 +1536,37 @@ app.post('/api/public/menu/:username/orders', async (req, res) => {
 
 async function startServer() {
   if (!isProductionMode) {
-    try {
-      const { createServer: createViteServer } = await import('vite');
-      const vite = await createViteServer({
-        server: { middlewareMode: true },
-        appType: 'spa'
-      });
-      app.use(vite.middlewares);
-    } catch (e) {
-      console.warn('Vite middleware initialization error:', e);
-      const distPath = path.join(process.cwd(), 'dist');
-      if (fs.existsSync(path.join(distPath, 'index.html'))) {
-        app.use(express.static(distPath));
-        app.get('*', (req, res) => {
-          res.sendFile(path.join(distPath, 'index.html'));
+    let activeHandler: express.RequestHandler | null = null;
+    const viteInitPromise = (async () => {
+      try {
+        const { createServer: createViteServer } = await import('vite');
+        const vite = await createViteServer({
+          server: { middlewareMode: true },
+          appType: 'spa'
         });
+        activeHandler = vite.middlewares;
+      } catch (e) {
+        console.warn('Vite middleware initialization error:', e);
+        const distPath = path.join(process.cwd(), 'dist');
+        if (fs.existsSync(path.join(distPath, 'index.html'))) {
+          const staticHandler = express.static(distPath);
+          activeHandler = (req, res, next) => {
+            staticHandler(req, res, (err?: any) => {
+              if (err) return next(err);
+              res.sendFile(path.join(distPath, 'index.html'));
+            });
+          };
+        }
       }
-    }
+    })();
+
+    app.use(async (req, res, next) => {
+      await viteInitPromise;
+      if (activeHandler) {
+        return activeHandler(req, res, next);
+      }
+      return next();
+    });
   } else {
     const candidateDistPaths = [
       path.join(process.cwd(), 'dist'),
