@@ -63,15 +63,26 @@ export const FinancialReportsView: React.FC = () => {
     setResetError('');
 
     const cleanInput = resetPinInput.trim();
-    const establishmentPass = currentRestaurant.passwordPin || '121107';
     const activeReportsPin = currentRestaurant.reportsPin || reportsPin || '4321';
 
-    // Verify against establishment password or reports PIN or master emergency PIN
-    const isValid =
-      cleanInput === establishmentPass ||
-      cleanInput === activeReportsPin ||
-      cleanInput === '121107' ||
-      cleanInput === '8426';
+    // Verify against reports PIN locally or establishment password / admin PIN server-side
+    let isValid = cleanInput === activeReportsPin;
+
+    if (!isValid && cleanInput) {
+      try {
+        const verifyRes = await fetch('/api/accounts/verify-password', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passwordPin: cleanInput })
+        });
+        const verifyJson = await verifyRes.json().catch(() => null);
+        isValid = Boolean(verifyRes.ok && verifyJson?.valid);
+      } catch {
+        setResetError('Impossible de vérifier le mot de passe auprès du serveur.');
+        return;
+      }
+    }
 
     if (!isValid) {
       setResetError("Mot de passe ou code PIN incorrect. Veuillez saisir le mot de passe de l'établissement ou le code des rapports.");

@@ -51,6 +51,7 @@ export const LoginModal: React.FC = () => {
   const {
     registeredRestaurants,
     loginRestaurant,
+    loginRestaurantByAdmin,
     registerRestaurant,
     approveRestaurantAccount,
     rejectRestaurantAccount,
@@ -334,7 +335,7 @@ export const LoginModal: React.FC = () => {
   const handleDirectConnect = async (restaurant: RestaurantAccount) => {
     setIsSubmitting(true);
     try {
-      const res = await loginRestaurant(restaurant.restaurantName, restaurant.passwordPin);
+      const res = await loginRestaurantByAdmin(restaurant.id);
       if (!res.success) {
         setAdminActionMsg({ type: 'error', text: res.error || 'Impossible de se connecter.' });
       }

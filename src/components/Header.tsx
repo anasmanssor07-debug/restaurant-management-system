@@ -27,7 +27,9 @@ import {
   Sparkles,
   LogOut,
   Utensils,
-  QrCode
+  QrCode,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
@@ -54,7 +56,9 @@ export const Header: React.FC = () => {
     setThemeMode,
     setIsFormSettingsOpen,
     setIsMenuManagementOpen,
-    openQrModal
+    openQrModal,
+    soundEnabled,
+    toggleSound
   } = useRestaurant();
 
   const [isQuickFormatDropdownOpen, setIsQuickFormatDropdownOpen] = useState(false);
@@ -205,6 +209,28 @@ export const Header: React.FC = () => {
               <LogOut className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
               <span className="font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
                 Déconnexion
+              </span>
+            </button>
+
+            {/* Sound Notifications Toggle */}
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundEnabled}
+              className={`flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold border transition-all shadow-xs ${
+                soundEnabled
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400 dark:hover:bg-emerald-500/20'
+                  : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:border-zinc-700/80 dark:text-zinc-400 dark:hover:bg-zinc-700/80'
+              }`}
+              title={soundEnabled ? 'Désactiver la notification sonore des nouvelles commandes' : 'Activer la notification sonore des nouvelles commandes'}
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
+              )}
+              <span className="hidden lg:inline font-bold text-[10px] sm:text-[11px] uppercase tracking-wider">
+                {soundEnabled ? 'Son' : 'Muet'}
               </span>
             </button>
 

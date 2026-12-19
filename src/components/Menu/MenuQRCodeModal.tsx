@@ -234,6 +234,7 @@ export const MenuQRCodeModal: React.FC = () => {
       updateRestaurantInfo({ publicMenuBaseUrl: cleanUrl });
       fetch('/api/accounts/update-info', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           username: currentRestaurant.username,

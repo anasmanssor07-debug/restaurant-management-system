@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import fs from 'fs';
 import dns from 'dns';
+import crypto from 'crypto';
 import { initializeApp } from 'firebase/app';
 import {
   getFirestore,
@@ -11,6 +12,7 @@ import {
   getDoc,
   setDoc,
   deleteDoc,
+  runTransaction,
   query,
   where
 } from 'firebase/firestore';
@@ -242,11 +244,247 @@ function normalizeStr(str: string): string {
     .replace(/\s+/g, ' ');
 }
 
+const SESSION_COOKIE_NAME = 'rest_session';
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const AUTH_SESSIONS_COLLECTION = 'auth_sessions';
+const memorySessions = new Map<string, any>();
+
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function verifyPassword(inputPin: string, account: any): boolean {
+  const clean = (inputPin || '').trim();
+  if (!clean || !account) return false;
+  if (typeof account.passwordHash === 'string' && account.passwordHash.startsWith('scrypt:')) {
+    const parts = account.passwordHash.split(':');
+    if (parts.length === 3) {
+      const [, salt, storedHex] = parts;
+      try {
+        const derivedHex = crypto.scryptSync(clean, salt, 64).toString('hex');
+        return timingSafeEqualStr(derivedHex, storedHex);
+      } catch {
+        return false;
+      }
+    }
+  }
+  if (typeof account.passwordPin === 'string' && account.passwordPin.length > 0) {
+    return timingSafeEqualStr(clean, account.passwordPin.trim());
+  }
+  return false;
+}
+
+function sanitizeAccount(acc: any): any {
+  if (!acc) return acc;
+  const { passwordPin, passwordHash, ...safe } = acc;
+  return safe;
+}
+
+function hashSessionToken(token: string): string {
+  return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
+}
+
+function parseCookies(req: express.Request): Record<string, string> {
+  const header = req.headers.cookie;
+  const out: Record<string, string> = {};
+  if (!header) return out;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) {
+      try {
+        out[key] = decodeURIComponent(val);
+      } catch {
+        out[key] = val;
+      }
+    }
+  }
+  return out;
+}
+
+function isHttpsRequest(req: express.Request): boolean {
+  const proto = (req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim().toLowerCase();
+  return req.secure || proto === 'https';
+}
+
+function setSessionCookie(res: express.Response, req: express.Request, token: string): void {
+  const maxAgeSec = Math.floor(SESSION_TTL_MS / 1000);
+  if (isHttpsRequest(req)) {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${maxAgeSec}`
+    );
+  } else {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}`
+    );
+  }
+}
+
+function clearSessionCookie(res: express.Response, req: express.Request): void {
+  if (isHttpsRequest(req)) {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`
+    );
+  } else {
+    res.setHeader(
+      'Set-Cookie',
+      `${SESSION_COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`
+    );
+  }
+}
+
+function verifySameOriginIfPresent(req: express.Request): boolean {
+  const origin = req.get('origin');
+  if (!origin) return true;
+  const expectedHost = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim().toLowerCase();
+  if (!expectedHost) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.host.toLowerCase() === expectedHost;
+  } catch {
+    return false;
+  }
+}
+
+async function createPersistentSession(account: any, user?: any): Promise<string> {
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = hashSessionToken(rawToken);
+  const now = Date.now();
+  const sessionDoc = {
+    tokenHash,
+    restaurantId: String(account.id || ''),
+    username: String(account.username || '').toLowerCase().trim(),
+    user: user || {
+      id: `usr-${account.id}-admin`,
+      name: account.restaurantName || account.username,
+      role: 'admin',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+      email: account.email || `${account.username}@restaurant.com`
+    },
+    createdAt: new Date(now).toISOString(),
+    expiresAt: now + SESSION_TTL_MS
+  };
+
+  memorySessions.set(tokenHash, sessionDoc);
+  if (firestoreDb) {
+    try {
+      await setDoc(doc(firestoreDb, AUTH_SESSIONS_COLLECTION, tokenHash), sanitizeForFirestore(sessionDoc));
+    } catch (e) {
+      console.warn('Firestore session create notice:', e);
+    }
+  }
+  return rawToken;
+}
+
+async function getActiveSession(req: express.Request): Promise<any | null> {
+  const cookies = parseCookies(req);
+  const rawToken = cookies[SESSION_COOKIE_NAME];
+  if (!rawToken || rawToken.length < 32) return null;
+  const tokenHash = hashSessionToken(rawToken);
+
+  let session = memorySessions.get(tokenHash) || null;
+  if (!session && firestoreDb) {
+    try {
+      const snap = await getDoc(doc(firestoreDb, AUTH_SESSIONS_COLLECTION, tokenHash));
+      if (snap.exists()) {
+        session = snap.data();
+        memorySessions.set(tokenHash, session);
+      }
+    } catch (e) {
+      console.warn('Firestore session lookup notice:', e);
+    }
+  }
+
+  if (!session) return null;
+  if (!session.expiresAt || Number(session.expiresAt) < Date.now()) {
+    memorySessions.delete(tokenHash);
+    if (firestoreDb) {
+      deleteDoc(doc(firestoreDb, AUTH_SESSIONS_COLLECTION, tokenHash)).catch(() => {});
+    }
+    return null;
+  }
+  return session;
+}
+
+async function deleteSessionFromReq(req: express.Request): Promise<void> {
+  const cookies = parseCookies(req);
+  const rawToken = cookies[SESSION_COOKIE_NAME];
+  if (!rawToken) return;
+  const tokenHash = hashSessionToken(rawToken);
+  memorySessions.delete(tokenHash);
+  if (firestoreDb) {
+    try {
+      await deleteDoc(doc(firestoreDb, AUTH_SESSIONS_COLLECTION, tokenHash));
+    } catch {}
+  }
+}
+
+async function revokeSessionsForRestaurant(username: string): Promise<void> {
+  const cleanUser = (username || '').toLowerCase().trim();
+  if (!cleanUser) return;
+  for (const [k, v] of memorySessions.entries()) {
+    if ((v?.username || '').toLowerCase() === cleanUser) {
+      memorySessions.delete(k);
+    }
+  }
+  if (firestoreDb) {
+    try {
+      const q = query(collection(firestoreDb, AUTH_SESSIONS_COLLECTION), where('username', '==', cleanUser));
+      const snap = await getDocs(q);
+      for (const d of snap.docs) {
+        await deleteDoc(d.ref);
+      }
+    } catch {}
+  }
+}
+
+async function requireRestaurantSession(
+  req: express.Request,
+  res: express.Response,
+  targetUsername?: string
+): Promise<any | null> {
+  const session = await getActiveSession(req);
+  if (!session) {
+    res.status(401).json({ error: 'Session expirée ou non authentifiée.' });
+    return null;
+  }
+  const cleanTarget = (targetUsername || '').toLowerCase().trim();
+  if (cleanTarget && (session.username || '').toLowerCase() !== cleanTarget) {
+    res.status(403).json({ error: 'Accès refusé à cet établissement.' });
+    return null;
+  }
+  return session;
+}
+
+function isMasterPinValue(pin: string): boolean {
+  const clean = (pin || '').trim();
+  if (!clean) return false;
+  const configuredMaster = (process.env.SUPER_ADMIN_PIN || '').trim();
+  if (configuredMaster) {
+    return timingSafeEqualStr(clean, configuredMaster);
+  }
+  return timingSafeEqualStr(clean, '121107') || timingSafeEqualStr(clean, '8426');
+}
+
 function verifyAdminPin(req: express.Request): boolean {
   const pinHeader = (req.headers['x-admin-pin'] as string) || '';
   const pinBody = req.body?.adminPin || '';
   const pin = (pinHeader || pinBody).trim();
-  return pin === '121107' || pin === '8426';
+  return isMasterPinValue(pin);
 }
 
 async function getCentralAccounts(): Promise<any[]> {
@@ -451,6 +689,7 @@ async function getCentralRestaurantData(username: string): Promise<any> {
     inventory: Array.isArray(selected.inventory) ? selected.inventory : defaults.inventory,
     stockMovements: Array.isArray(selected.stockMovements) ? selected.stockMovements : [],
     financialSummary: selected.financialSummary || defaults.financialSummary,
+    ordersRevision: Number(selected.ordersRevision || 0),
     updatedAt: selected.updatedAt || selected.lastUpdated || new Date().toISOString()
   };
 
@@ -486,6 +725,138 @@ async function saveCentralRestaurantData(username: string, dataPayload: any): Pr
   }
 
   return merged;
+}
+
+// Compute financial summary from orders server-side
+function computeServerFinancialSummary(orderList: any[], fallbackSummary?: any) {
+  const paidOrders = (orderList || []).filter((o: any) => o && o.paymentStatus === 'paid');
+  const base = fallbackSummary || generateDefaultRestaurantData('Restaurant').financialSummary;
+  if (paidOrders.length === 0) {
+    return {
+      ...base,
+      dailyRevenue: 0,
+      monthlyRevenue: 0,
+      totalOrdersToday: (orderList || []).length,
+      averageTicketDH: 0
+    };
+  }
+  const totalRevenue = paidOrders.reduce((sum: number, o: any) => sum + Number(o.total || 0), 0);
+  const totalOrders = paidOrders.length;
+  const averageTicket = totalOrders > 0 ? Number((totalRevenue / totalOrders).toFixed(1)) : 0;
+  let cash = 0;
+  let card = 0;
+  let mobile = 0;
+  for (const o of paidOrders) {
+    if (o.paymentMethod === 'cash') cash += Number(o.total || 0);
+    else if (o.paymentMethod === 'card') card += Number(o.total || 0);
+    else if (o.paymentMethod === 'mobile') mobile += Number(o.total || 0);
+    else cash += Number(o.total || 0);
+  }
+  return {
+    ...base,
+    dailyRevenue: totalRevenue,
+    monthlyRevenue: totalRevenue,
+    totalOrdersToday: (orderList || []).length,
+    averageTicketDH: averageTicket,
+    paymentBreakdown: [
+      { method: 'Carte Bancaire', amount: card },
+      { method: 'Espèces (DH)', amount: cash },
+      { method: 'Paiement Mobile', amount: mobile }
+    ]
+  };
+}
+
+// Atomic Firestore transaction helper so concurrent orders from multiple phones/POS/KDS/Cloud Run instances never overwrite each other
+const localMutationQueues = new Map<string, Promise<any>>();
+
+async function mutateRestaurantDataAtomic<T>(
+  username: string,
+  mutator: (current: any) => { updated: any; result: T } | { skipWrite: true; result: T }
+): Promise<{ saved: any; result: T; skipped?: boolean }> {
+  const cleanUsername = (username || '').toLowerCase().trim();
+  const prev = localMutationQueues.get(cleanUsername) || Promise.resolve();
+  const run = prev.catch(() => {}).then(async () => {
+    const defaults = generateDefaultRestaurantData(cleanUsername);
+
+    if (firestoreDb) {
+      const docRef = doc(firestoreDb, 'restaurant_data', cleanUsername);
+      try {
+        const txOutcome = await runTransaction(firestoreDb, async tx => {
+          const snap = await tx.get(docRef);
+          const raw: Record<string, any> = snap.exists() ? snap.data() : defaults;
+          const current = {
+            ...defaults,
+            ...raw,
+            menuItems: Array.isArray(raw.menuItems) ? raw.menuItems : defaults.menuItems,
+            tables: Array.isArray(raw.tables) && raw.tables.length > 0 ? raw.tables : defaults.tables,
+            orders: Array.isArray(raw.orders) ? raw.orders : [],
+            inventory: Array.isArray(raw.inventory) ? raw.inventory : defaults.inventory,
+            stockMovements: Array.isArray(raw.stockMovements) ? raw.stockMovements : [],
+            financialSummary: raw.financialSummary || defaults.financialSummary,
+            ordersRevision: Number(raw.ordersRevision || 0)
+          };
+
+          const outcome = mutator(current);
+          if ('skipWrite' in outcome) {
+            return { saved: current, result: outcome.result, skipped: true };
+          }
+
+          const nowIso = new Date().toISOString();
+          const nextDoc = sanitizeForFirestore({
+            ...current,
+            ...outcome.updated,
+            username: cleanUsername,
+            ordersRevision: Number(current.ordersRevision || 0) + 1,
+            updatedAt: outcome.updated?.updatedAt || nowIso,
+            lastUpdated: outcome.updated?.updatedAt || nowIso
+          });
+
+          tx.set(docRef, nextDoc, { merge: true });
+          return { saved: nextDoc, result: outcome.result, skipped: false };
+        });
+
+        const db = loadDB();
+        db.restaurantData[cleanUsername] = txOutcome.saved;
+        saveDB(db);
+        return txOutcome;
+      } catch (e) {
+        console.warn('Firestore transaction fallback notice:', e);
+      }
+    }
+
+    const db = loadDB();
+    const raw: Record<string, any> = db.restaurantData[cleanUsername] || defaults;
+    const current = {
+      ...defaults,
+      ...raw,
+      menuItems: Array.isArray(raw.menuItems) ? raw.menuItems : defaults.menuItems,
+      tables: Array.isArray(raw.tables) && raw.tables.length > 0 ? raw.tables : defaults.tables,
+      orders: Array.isArray(raw.orders) ? raw.orders : [],
+      inventory: Array.isArray(raw.inventory) ? raw.inventory : defaults.inventory,
+      stockMovements: Array.isArray(raw.stockMovements) ? raw.stockMovements : [],
+      financialSummary: raw.financialSummary || defaults.financialSummary,
+      ordersRevision: Number(raw.ordersRevision || 0)
+    };
+    const outcome = mutator(current);
+    if ('skipWrite' in outcome) {
+      return { saved: current, result: outcome.result, skipped: true };
+    }
+    const nowIso = new Date().toISOString();
+    const nextDoc = {
+      ...current,
+      ...outcome.updated,
+      username: cleanUsername,
+      ordersRevision: Number(current.ordersRevision || 0) + 1,
+      updatedAt: outcome.updated?.updatedAt || nowIso,
+      lastUpdated: outcome.updated?.updatedAt || nowIso
+    };
+    db.restaurantData[cleanUsername] = nextDoc;
+    saveDB(db);
+    return { saved: nextDoc, result: outcome.result, skipped: false };
+  });
+
+  localMutationQueues.set(cleanUsername, run);
+  return run;
 }
 
 function toPublicEstablishmentSummary(acc: any) {
@@ -531,10 +902,10 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Get all registered accounts directly from central database
+// Get all registered accounts directly from central database (sanitized: never leaks passwords)
 app.get('/api/accounts', async (req, res) => {
   const accounts = await getCentralAccounts();
-  res.json({ accounts });
+  res.json({ accounts: accounts.map(sanitizeAccount) });
 });
 
 // Register new restaurant account into Central Database
@@ -587,12 +958,12 @@ app.post('/api/accounts/register', async (req, res) => {
   const uniqueId = accountData.id || `rest-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   const nowIso = new Date().toISOString();
 
-  // Security: FORCE status to 'pending' (ordinary user cannot self-approve or elevate to admin)
+  const { passwordPin: _ignoredPin, passwordHash: _ignoredHash, ...safeBody } = accountData || {};
   const newAccount = {
-    ...accountData,
+    ...safeBody,
     id: uniqueId,
     username: cleanUsername,
-    passwordPin: cleanPin,
+    passwordHash: hashPassword(cleanPin),
     restaurantName: cleanName,
     initials: accountData.initials || initials,
     currency: accountData.currency || 'DH',
@@ -623,8 +994,8 @@ app.post('/api/accounts/register', async (req, res) => {
     success: true,
     pending: true,
     message: `Votre demande de création d'établissement pour "${newAccount.restaurantName}" a été enregistrée avec succès dans la base de données centrale ! Elle est visible en direct dans l'Espace Admin.`,
-    account: newAccount,
-    accounts: updatedAccounts,
+    account: sanitizeAccount(newAccount),
+    accounts: updatedAccounts.map(sanitizeAccount),
     data: db.restaurantData[newAccount.username.toLowerCase()]
   });
 });
@@ -677,11 +1048,12 @@ app.post('/api/admin/create-restaurant', async (req, res) => {
   const uniqueId = accountData.id || `rest-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   const nowIso = new Date().toISOString();
 
+  const { passwordPin: _ignoredPin2, passwordHash: _ignoredHash2, ...safeAdminBody } = accountData || {};
   const newAccount = {
-    ...accountData,
+    ...safeAdminBody,
     id: uniqueId,
     username: finalUsername || `rest_${Date.now()}`,
-    passwordPin: cleanPin,
+    passwordHash: hashPassword(cleanPin),
     restaurantName: cleanName,
     initials: accountData.initials || initials,
     currency: accountData.currency || 'DH',
@@ -710,8 +1082,8 @@ app.post('/api/admin/create-restaurant', async (req, res) => {
   res.json({
     success: true,
     message: `L'établissement "${newAccount.restaurantName}" a été ajouté avec succès.`,
-    account: newAccount,
-    accounts: updatedAccounts,
+    account: sanitizeAccount(newAccount),
+    accounts: updatedAccounts.map(sanitizeAccount),
     data: db.restaurantData[newAccount.username.toLowerCase()]
   });
 });
@@ -758,8 +1130,8 @@ app.post('/api/admin/approve-restaurant', async (req, res) => {
   res.json({
     success: true,
     message: `La demande pour "${updatedAcc.restaurantName}" a été validée et activée avec succès !`,
-    account: updatedAcc,
-    accounts: allAccounts,
+    account: sanitizeAccount(updatedAcc),
+    accounts: allAccounts.map(sanitizeAccount),
     data: db.restaurantData[uKey]
   });
 });
@@ -788,8 +1160,8 @@ app.post('/api/admin/reject-restaurant', async (req, res) => {
   res.json({
     success: true,
     message: `La demande pour "${updatedAcc.restaurantName}" a été refusée.`,
-    account: updatedAcc,
-    accounts: allAccounts
+    account: sanitizeAccount(updatedAcc),
+    accounts: allAccounts.map(sanitizeAccount)
   });
 });
 
@@ -806,7 +1178,7 @@ app.post('/api/admin/delete-restaurant', async (req, res) => {
   res.json({
     success: true,
     message: "L'établissement a été supprimé de la base centrale.",
-    accounts: allAccounts
+    accounts: allAccounts.map(sanitizeAccount)
   });
 });
 
@@ -840,7 +1212,7 @@ app.post('/api/admin/reset-all-establishments', async (req, res) => {
   });
 });
 
-// Login restaurant account - Enforces central status (Approved only, rejects Pending & Rejected)
+// Login restaurant account - Enforces central status & issues persistent multi-instance session cookie
 app.post('/api/accounts/login', async (req, res) => {
   const { usernameOrEmail, passwordPin } = req.body;
   const rawInput = (usernameOrEmail || '').trim();
@@ -879,7 +1251,7 @@ app.post('/api/accounts/login', async (req, res) => {
     });
   }
 
-  if (matched.passwordPin !== cleanPin) {
+  if (!verifyPassword(cleanPin, matched)) {
     return res.status(401).json({
       error: "Mot de passe incorrect."
     });
@@ -898,20 +1270,147 @@ app.post('/api/accounts/login', async (req, res) => {
     });
   }
 
-  // Fetch restaurant scoped data from central database (Firestore + cache)
+  // Transparently upgrade legacy plaintext password to scrypt hash in central store
+  if (!matched.passwordHash && cleanPin) {
+    matched.passwordHash = hashPassword(cleanPin);
+    await saveAccountToCentral(matched);
+  }
+
+  const userPayload = {
+    id: `usr-${matched.id}-admin`,
+    name: matched.restaurantName || matched.username,
+    role: 'admin',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+    email: matched.email || `${matched.username}@restaurant.com`
+  };
+
+  const sessionToken = await createPersistentSession(matched, userPayload);
+  setSessionCookie(res, req, sessionToken);
+
+  // Fetch restaurant scoped data from central database (Firestore authoritative)
   const restaurantData = await getCentralRestaurantData(matched.username);
 
   res.json({
     success: true,
-    account: matched,
+    account: sanitizeAccount(matched),
+    user: userPayload,
     data: restaurantData
   });
 });
 
+// Super Admin direct connect without exposing passwordPin to client
+app.post('/api/admin/login-restaurant', async (req, res) => {
+  if (!verifyAdminPin(req)) {
+    return res.status(403).json({ error: 'Accès refusé : code PIN administrateur requis.' });
+  }
+  const { restaurantId, username } = req.body || {};
+  const target = String(restaurantId || username || '').trim().toLowerCase();
+  const allAccounts = await getCentralAccounts();
+  const matched = allAccounts.find(
+    a => (a.id || '').toLowerCase() === target || (a.username || '').toLowerCase() === target
+  );
+  if (!matched) {
+    return res.status(404).json({ error: 'Établissement introuvable.' });
+  }
+  if (matched.status !== 'approved') {
+    return res.status(403).json({ error: 'Cet établissement n’est pas encore approuvé.' });
+  }
+
+  const userPayload = {
+    id: `usr-${matched.id}-admin`,
+    name: matched.restaurantName || matched.username,
+    role: 'admin',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+    email: matched.email || `${matched.username}@restaurant.com`
+  };
+
+  const sessionToken = await createPersistentSession(matched, userPayload);
+  setSessionCookie(res, req, sessionToken);
+  const restaurantData = await getCentralRestaurantData(matched.username);
+
+  res.json({
+    success: true,
+    account: sanitizeAccount(matched),
+    user: userPayload,
+    data: restaurantData
+  });
+});
+
+// Restore persistent session across page reload & browser restart (multi-instance Firestore backed)
+app.get('/api/accounts/session', async (req, res) => {
+  const session = await getActiveSession(req);
+  if (!session) {
+    return res.status(401).json({ authenticated: false });
+  }
+
+  const allAccounts = await getCentralAccounts();
+  const matched = allAccounts.find(
+    a =>
+      (a.id && a.id === session.restaurantId) ||
+      (a.username && a.username.toLowerCase() === String(session.username || '').toLowerCase())
+  );
+
+  if (!matched || matched.status !== 'approved') {
+    await deleteSessionFromReq(req);
+    clearSessionCookie(res, req);
+    return res.status(401).json({ authenticated: false });
+  }
+
+  const restaurantData = await getCentralRestaurantData(matched.username);
+  return res.json({
+    authenticated: true,
+    account: sanitizeAccount(matched),
+    user: session.user,
+    data: restaurantData
+  });
+});
+
+// Destroy persistent session on logout
+app.post('/api/accounts/logout', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Requête refusée (origine non autorisée).' });
+  }
+  await deleteSessionFromReq(req);
+  clearSessionCookie(res, req);
+  res.json({ success: true });
+});
+
+// Verify current restaurant password or PIN server-side (for sensitive actions like statistics reset)
+app.post('/api/accounts/verify-password', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ valid: false, error: 'Origine non autorisée.' });
+  }
+  const session = await getActiveSession(req);
+  if (!session) {
+    return res.status(401).json({ valid: false, error: 'Session expirée. Veuillez vous reconnecter.' });
+  }
+  const { passwordPin, inputPin } = req.body || {};
+  const cleanPin = String(passwordPin ?? inputPin ?? '').trim();
+  const targetUsername = String(session.username || '').toLowerCase().trim();
+  if (!cleanPin || !targetUsername) {
+    return res.status(400).json({ valid: false, error: 'Mot de passe requis.' });
+  }
+  const allAccounts = await getCentralAccounts();
+  const matched = allAccounts.find(a => (a.username || '').toLowerCase() === targetUsername);
+  if (!matched) return res.status(404).json({ valid: false });
+
+  const isMaster = isMasterPinValue(cleanPin);
+  const isReportsPin = matched.reportsPin && timingSafeEqualStr(cleanPin, String(matched.reportsPin));
+  const isPass = verifyPassword(cleanPin, matched);
+
+  return res.json({ valid: Boolean(isPass || isReportsPin || isMaster) });
+});
+
 // Update restaurant account information (PINs, Name, Currency, etc.)
 app.post('/api/accounts/update-info', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Origine non autorisée.' });
+  }
   const { username, restaurantName, address, phone, currency, tagline, receiptFooter, ordersStockPin, ordersPin, stockPin, reportsPin, brandColor, publicMenuBaseUrl } = req.body;
   const cleanUser = (username || '').trim().toLowerCase();
+
+  const session = await requireRestaurantSession(req, res, cleanUser);
+  if (!session) return;
 
   const allAccounts = await getCentralAccounts();
   const matched = allAccounts.find(a => (a.username || '').toLowerCase() === cleanUser || normalizeStr(a.username) === normalizeStr(cleanUser));
@@ -938,12 +1437,12 @@ app.post('/api/accounts/update-info', async (req, res) => {
 
   res.json({
     success: true,
-    account: matched,
-    accounts: updatedAccounts
+    account: sanitizeAccount(matched),
+    accounts: updatedAccounts.map(sanitizeAccount)
   });
 });
 
-// Reset password
+// Reset password (hashes password & revokes old sessions)
 app.post('/api/accounts/reset-password', async (req, res) => {
   const { contactOrUsername, newPasswordPin } = req.body;
   const cleanInput = (contactOrUsername || '').trim().toLowerCase();
@@ -973,12 +1472,14 @@ app.post('/api/accounts/reset-password', async (req, res) => {
     });
   }
 
-  matched.passwordPin = cleanPin;
+  matched.passwordHash = hashPassword(cleanPin);
+  matched.passwordPin = null;
   await saveAccountToCentral(matched);
+  await revokeSessionsForRestaurant(matched.username);
 
   res.json({
     success: true,
-    account: matched
+    account: sanitizeAccount(matched)
   });
 });
 
@@ -1001,12 +1502,14 @@ function broadcastToRestaurant(username: string, eventData: any) {
   }
 }
 
-// SSE stream endpoint for instant multi-device synchronization (PC, mobile, tablet, kitchen screen)
+// SSE stream endpoint for instant multi-device synchronization (protected by restaurant session)
 app.get('/api/restaurants/:username/stream', async (req, res) => {
   const username = (req.params.username || '').toLowerCase().trim();
   if (!username) {
     return res.status(400).end();
   }
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
 
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -1042,58 +1545,311 @@ app.get('/api/restaurants/:username/stream', async (req, res) => {
   });
 });
 
-// Get restaurant scoped data (orders, inventory, tables, stockMovements, menuItems)
+// Get restaurant scoped data (protected)
 app.get('/api/restaurants/:username/data', async (req, res) => {
   const username = (req.params.username || '').toLowerCase().trim();
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
   const data = await getCentralRestaurantData(username);
   res.json({ success: true, data });
 });
 
-// Save restaurant scoped data
+// Save restaurant scoped data (protected — preserves concurrent orders via atomic transaction)
 app.post('/api/restaurants/:username/data', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Origine non autorisée.' });
+  }
   const username = (req.params.username || '').toLowerCase().trim();
-  const payload = req.body;
-  const saved = await saveCentralRestaurantData(username, payload);
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
 
-  // Broadcast in real-time to all connected devices (especially Kitchen & Bar displays)
+  const payload = req.body || {};
+  const { saved } = await mutateRestaurantDataAtomic(username, current => {
+    const nowIso = new Date().toISOString();
+    const updated: any = { updatedAt: nowIso };
+    if (Array.isArray(payload.menuItems)) updated.menuItems = payload.menuItems;
+    if (Array.isArray(payload.inventory)) updated.inventory = payload.inventory;
+    if (Array.isArray(payload.stockMovements)) updated.stockMovements = payload.stockMovements;
+    if (Array.isArray(payload.tables)) updated.tables = payload.tables;
+    if (Array.isArray(payload.orders)) {
+      updated.orders = payload.orders;
+      updated.financialSummary = computeServerFinancialSummary(payload.orders, payload.financialSummary || current.financialSummary);
+    } else if (payload.financialSummary) {
+      updated.financialSummary = payload.financialSummary;
+    }
+    return { updated, result: true };
+  });
+
   broadcastToRestaurant(username, {
     type: 'data_updated',
     data: saved,
-    updatedAt: saved.updatedAt
+    updatedAt: saved.updatedAt,
+    ordersRevision: saved.ordersRevision
   });
 
-  res.json({ success: true, updatedAt: saved.updatedAt });
+  res.json({ success: true, updatedAt: saved.updatedAt, ordersRevision: saved.ordersRevision, data: saved });
 });
 
-// Dedicated fast endpoint for immediate orders sync
-app.post('/api/restaurants/:username/orders', async (req, res) => {
+// Atomic POS order creation (never overwrites concurrent QR orders)
+app.post('/api/restaurants/:username/orders/create', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Origine non autorisée.' });
+  }
   const username = (req.params.username || '').toLowerCase().trim();
-  const { orders, tables } = req.body;
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
 
-  const existing = await getCentralRestaurantData(username);
-  const timestamp = new Date().toISOString();
-  const updatedPayload: any = {
-    ...existing,
-    updatedAt: timestamp
-  };
-  if (Array.isArray(orders)) {
-    updatedPayload.orders = orders;
-  }
-  if (Array.isArray(tables)) {
-    updatedPayload.tables = tables;
+  const orderInput = req.body?.order;
+  if (!orderInput || !Array.isArray(orderInput.items) || orderInput.items.length === 0) {
+    return res.status(400).json({ error: 'Commande invalide.' });
   }
 
-  const saved = await saveCentralRestaurantData(username, updatedPayload);
+  const { saved, result: createdOrder } = await mutateRestaurantDataAtomic(username, current => {
+    const existingOrders = Array.isArray(current.orders) ? current.orders : [];
+    const existingDup = existingOrders.find((o: any) => o && o.id === orderInput.id);
+    if (existingDup) {
+      return { skipWrite: true, result: existingDup };
+    }
+    const nextOrderNum =
+      existingOrders.length > 0
+        ? Math.max(...existingOrders.map((o: any) => Number(o.orderNumber) || 100)) + 1
+        : 101;
+    const nowIso = new Date().toISOString();
+    const newOrder = {
+      ...orderInput,
+      id: orderInput.id || `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      orderNumber: nextOrderNum,
+      status: 'new',
+      paymentStatus: 'unpaid',
+      createdBy: session.user?.name || orderInput.createdBy || 'Serveur',
+      createdAt: orderInput.createdAt || nowIso,
+      updatedAt: nowIso
+    };
+    const updatedOrders = [newOrder, ...existingOrders];
+    const tableNum = Number(newOrder.tableNumber || 0);
+    const updatedTables =
+      tableNum > 0
+        ? (current.tables || []).map((t: any) =>
+            Number(t.number) === tableNum ? { ...t, status: 'occupied', currentOrderId: newOrder.id } : t
+          )
+        : current.tables || [];
+    const updatedSummary = computeServerFinancialSummary(updatedOrders, current.financialSummary);
+    return {
+      updated: {
+        orders: updatedOrders,
+        tables: updatedTables,
+        financialSummary: updatedSummary,
+        updatedAt: nowIso
+      },
+      result: newOrder
+    };
+  });
 
-  // Instant broadcast to all screens
   broadcastToRestaurant(username, {
     type: 'orders_update',
     orders: saved.orders,
     tables: saved.tables,
-    updatedAt: timestamp
+    financialSummary: saved.financialSummary,
+    updatedAt: saved.updatedAt,
+    ordersRevision: saved.ordersRevision
   });
 
-  res.json({ success: true, updatedAt: timestamp });
+  res.status(201).json({ success: true, order: createdOrder, ordersRevision: saved.ordersRevision, updatedAt: saved.updatedAt });
+});
+
+// Atomic single-order status update (preserves concurrent orders)
+app.patch('/api/restaurants/:username/orders/:orderId/status', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Origine non autorisée.' });
+  }
+  const username = (req.params.username || '').toLowerCase().trim();
+  const orderId = String(req.params.orderId || '').trim();
+  const status = String(req.body?.status || '').trim();
+  const allowedStatuses = new Set(['new', 'preparing', 'ready', 'served', 'cancelled']);
+  if (!allowedStatuses.has(status)) {
+    return res.status(400).json({ error: 'Statut de commande invalide.' });
+  }
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
+
+  const { saved, result: updatedOrder } = await mutateRestaurantDataAtomic(username, current => {
+    const existingOrders = Array.isArray(current.orders) ? current.orders : [];
+    let found: any = null;
+    const nowIso = new Date().toISOString();
+    const updatedOrders = existingOrders.map((o: any) => {
+      if (o && o.id === orderId) {
+        found = { ...o, status, updatedAt: nowIso };
+        return found;
+      }
+      return o;
+    });
+    if (!found) {
+      return { skipWrite: true, result: null };
+    }
+    return {
+      updated: { orders: updatedOrders, updatedAt: nowIso },
+      result: found
+    };
+  });
+
+  if (!updatedOrder) {
+    return res.status(404).json({ error: 'Commande introuvable.' });
+  }
+
+  broadcastToRestaurant(username, {
+    type: 'orders_update',
+    orders: saved.orders,
+    tables: saved.tables,
+    financialSummary: saved.financialSummary,
+    updatedAt: saved.updatedAt,
+    ordersRevision: saved.ordersRevision
+  });
+
+  res.json({ success: true, order: updatedOrder, ordersRevision: saved.ordersRevision, updatedAt: saved.updatedAt });
+});
+
+// Atomic order payment (marks paid & frees table without overwriting concurrent orders)
+app.post('/api/restaurants/:username/orders/:orderId/pay', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Origine non autorisée.' });
+  }
+  const username = (req.params.username || '').toLowerCase().trim();
+  const orderId = String(req.params.orderId || '').trim();
+  const paymentMethod = String(req.body?.paymentMethod || 'cash');
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
+
+  const { saved, result: paidOrder } = await mutateRestaurantDataAtomic(username, current => {
+    const existingOrders = Array.isArray(current.orders) ? current.orders : [];
+    let found: any = null;
+    const nowIso = new Date().toISOString();
+    const updatedOrders = existingOrders.map((o: any) => {
+      if (o && o.id === orderId) {
+        found = {
+          ...o,
+          paymentStatus: 'paid',
+          paymentMethod,
+          status: o.status === 'new' || o.status === 'preparing' ? 'served' : o.status,
+          updatedAt: nowIso
+        };
+        return found;
+      }
+      return o;
+    });
+    if (!found) {
+      return { skipWrite: true, result: null };
+    }
+    const updatedTables = (current.tables || []).map((t: any) =>
+      t.currentOrderId === orderId ? { ...t, status: 'available', currentOrderId: undefined } : t
+    );
+    const updatedSummary = computeServerFinancialSummary(updatedOrders, current.financialSummary);
+    return {
+      updated: { orders: updatedOrders, tables: updatedTables, financialSummary: updatedSummary, updatedAt: nowIso },
+      result: found
+    };
+  });
+
+  if (!paidOrder) return res.status(404).json({ error: 'Commande introuvable.' });
+
+  broadcastToRestaurant(username, {
+    type: 'orders_update',
+    orders: saved.orders,
+    tables: saved.tables,
+    financialSummary: saved.financialSummary,
+    updatedAt: saved.updatedAt,
+    ordersRevision: saved.ordersRevision
+  });
+
+  res.json({ success: true, order: paidOrder, ordersRevision: saved.ordersRevision, updatedAt: saved.updatedAt });
+});
+
+// Atomic order cancellation (cancels & frees table without overwriting concurrent orders)
+app.post('/api/restaurants/:username/orders/:orderId/cancel', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Origine non autorisée.' });
+  }
+  const username = (req.params.username || '').toLowerCase().trim();
+  const orderId = String(req.params.orderId || '').trim();
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 160) : '';
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
+
+  const { saved, result: cancelledOrder } = await mutateRestaurantDataAtomic(username, current => {
+    const existingOrders = Array.isArray(current.orders) ? current.orders : [];
+    let found: any = null;
+    const nowIso = new Date().toISOString();
+    const updatedOrders = existingOrders.map((o: any) => {
+      if (o && o.id === orderId) {
+        found = {
+          ...o,
+          status: 'cancelled',
+          notes: reason ? `${o.notes ? o.notes + ' | ' : ''}Annulé: ${reason}` : o.notes,
+          updatedAt: nowIso
+        };
+        return found;
+      }
+      return o;
+    });
+    if (!found) {
+      return { skipWrite: true, result: null };
+    }
+    const updatedTables = (current.tables || []).map((t: any) =>
+      t.currentOrderId === orderId ? { ...t, status: 'available', currentOrderId: undefined } : t
+    );
+    const updatedSummary = computeServerFinancialSummary(updatedOrders, current.financialSummary);
+    return {
+      updated: { orders: updatedOrders, tables: updatedTables, financialSummary: updatedSummary, updatedAt: nowIso },
+      result: found
+    };
+  });
+
+  if (!cancelledOrder) return res.status(404).json({ error: 'Commande introuvable.' });
+
+  broadcastToRestaurant(username, {
+    type: 'orders_update',
+    orders: saved.orders,
+    tables: saved.tables,
+    financialSummary: saved.financialSummary,
+    updatedAt: saved.updatedAt,
+    ordersRevision: saved.ordersRevision
+  });
+
+  res.json({ success: true, order: cancelledOrder, ordersRevision: saved.ordersRevision, updatedAt: saved.updatedAt });
+});
+
+// Dedicated fast endpoint for immediate orders sync (protected)
+app.post('/api/restaurants/:username/orders', async (req, res) => {
+  if (!verifySameOriginIfPresent(req)) {
+    return res.status(403).json({ error: 'Origine non autorisée.' });
+  }
+  const username = (req.params.username || '').toLowerCase().trim();
+  const session = await requireRestaurantSession(req, res, username);
+  if (!session) return;
+
+  const { orders, tables } = req.body;
+  const { saved } = await mutateRestaurantDataAtomic(username, current => {
+    const timestamp = new Date().toISOString();
+    const updated: any = { updatedAt: timestamp };
+    if (Array.isArray(orders)) {
+      updated.orders = orders;
+      updated.financialSummary = computeServerFinancialSummary(orders, current.financialSummary);
+    }
+    if (Array.isArray(tables)) {
+      updated.tables = tables;
+    }
+    return { updated, result: true };
+  });
+
+  broadcastToRestaurant(username, {
+    type: 'orders_update',
+    orders: saved.orders,
+    tables: saved.tables,
+    financialSummary: saved.financialSummary,
+    updatedAt: saved.updatedAt,
+    ordersRevision: saved.ordersRevision
+  });
+
+  res.json({ success: true, updatedAt: saved.updatedAt, ordersRevision: saved.ordersRevision });
 });
 
 // ---------------- PUBLIC QR MENU & CUSTOMER ORDERING ENDPOINTS ----------------
@@ -1450,6 +2206,11 @@ app.post('/api/public/menu/:username/orders', async (req, res) => {
     }
 
     const total = subtotal;
+    const clientOrderKey =
+      typeof req.body?.clientOrderKey === 'string' && req.body.clientOrderKey.trim()
+        ? req.body.clientOrderKey.trim().slice(0, 80)
+        : '';
+
     const customerName =
       typeof req.body?.customerName === 'string' && req.body.customerName.trim()
         ? req.body.customerName.trim().slice(0, 60)
@@ -1459,59 +2220,97 @@ app.post('/api/public/menu/:username/orders', async (req, res) => {
         ? req.body.notes.trim().slice(0, 240)
         : '';
 
-    const existingOrders = Array.isArray(restData.orders) ? restData.orders : [];
-    const nextOrderNum =
-      existingOrders.length > 0
-        ? Math.max(...existingOrders.map((o: any) => Number(o.orderNumber) || 100)) + 1
-        : 101;
-    const nowIso = new Date().toISOString();
+    const itemSignature = verifiedItems
+      .map(i => `${i.menuItemId}:${i.quantity}:${i.selectedOption || ''}:${i.customNotes || ''}`)
+      .sort()
+      .join('|');
 
-    const newOrder = {
-      id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      orderNumber: nextOrderNum,
-      customerName,
-      tableNumber,
-      items: verifiedItems,
-      subtotal,
-      discount: 0,
-      total,
-      status: 'new' as const,
-      paymentStatus: 'unpaid' as const,
-      notes,
-      createdBy: `Menu QR · Table ${tableNumber}`,
-      createdAt: nowIso,
-      updatedAt: nowIso
-    };
+    const { saved, result: txResult } = await mutateRestaurantDataAtomic(restaurant.username, current => {
+      const existingOrders = Array.isArray(current.orders) ? current.orders : [];
 
-    const updatedOrders = [newOrder, ...existingOrders];
-    const updatedTables = restaurantTables.map((t: any) =>
-      Number(t.number) === tableNumber
-        ? { ...t, status: 'occupied', currentOrderId: newOrder.id }
-        : t
-    );
+      // Idempotency / duplicate protection for double-taps & flaky mobile retries
+      if (clientOrderKey) {
+        const dup = existingOrders.find((o: any) => o && o.clientOrderKey === clientOrderKey);
+        if (dup) {
+          return { skipWrite: true, result: { order: dup, duplicate: true } };
+        }
+      } else {
+        const nowMs = Date.now();
+        const recentDup = existingOrders.find((o: any) => {
+          if (!o || Number(o.tableNumber) !== tableNumber || o.customerName !== customerName) return false;
+          const ageMs = nowMs - new Date(o.createdAt || 0).getTime();
+          if (ageMs < 0 || ageMs > 10000) return false;
+          const sig = (Array.isArray(o.items) ? o.items : [])
+            .map((i: any) => `${i.menuItemId}:${i.quantity}:${i.selectedOption || ''}:${i.customNotes || ''}`)
+            .sort()
+            .join('|');
+          return sig === itemSignature;
+        });
+        if (recentDup) {
+          return { skipWrite: true, result: { order: recentDup, duplicate: true } };
+        }
+      }
 
-    const updatedFinancialSummary = {
-      ...(restData.financialSummary || generateDefaultRestaurantData(restaurant.restaurantName).financialSummary),
-      totalOrdersToday: updatedOrders.length
-    };
+      const nextOrderNum =
+        existingOrders.length > 0
+          ? Math.max(...existingOrders.map((o: any) => Number(o.orderNumber) || 100)) + 1
+          : 101;
+      const nowIso = new Date().toISOString();
 
-    await saveCentralRestaurantData(restaurant.username, {
-      ...restData,
-      orders: updatedOrders,
-      tables: updatedTables,
-      financialSummary: updatedFinancialSummary,
-      updatedAt: nowIso
+      const newOrder: any = {
+        id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        orderNumber: nextOrderNum,
+        customerName,
+        tableNumber,
+        items: verifiedItems,
+        subtotal,
+        discount: 0,
+        total,
+        status: 'new' as const,
+        paymentStatus: 'unpaid' as const,
+        notes,
+        createdBy: `Menu QR · Table ${tableNumber}`,
+        ...(clientOrderKey ? { clientOrderKey } : {}),
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+
+      const updatedOrders = [newOrder, ...existingOrders];
+      const currentTables = Array.isArray(current.tables) && current.tables.length > 0 ? current.tables : restaurantTables;
+      const updatedTables = currentTables.map((t: any) =>
+        Number(t.number) === tableNumber
+          ? { ...t, status: 'occupied', currentOrderId: newOrder.id }
+          : t
+      );
+      const updatedFinancialSummary = computeServerFinancialSummary(updatedOrders, current.financialSummary);
+
+      return {
+        updated: {
+          orders: updatedOrders,
+          tables: updatedTables,
+          financialSummary: updatedFinancialSummary,
+          updatedAt: nowIso
+        },
+        result: { order: newOrder, duplicate: false }
+      };
     });
 
-    broadcastToRestaurant(restaurant.username, {
-      type: 'orders_update',
-      orders: updatedOrders,
-      tables: updatedTables,
-      updatedAt: nowIso
-    });
+    const newOrder = txResult.order;
 
-    return res.status(201).json({
+    if (!txResult.duplicate) {
+      broadcastToRestaurant(restaurant.username, {
+        type: 'orders_update',
+        orders: saved.orders,
+        tables: saved.tables,
+        financialSummary: saved.financialSummary,
+        updatedAt: saved.updatedAt,
+        ordersRevision: saved.ordersRevision
+      });
+    }
+
+    return res.status(txResult.duplicate ? 200 : 201).json({
       success: true,
+      duplicate: Boolean(txResult.duplicate),
       order: {
         id: newOrder.id,
         orderNumber: newOrder.orderNumber,

@@ -30,6 +30,7 @@ import {
   deleteEstablishmentInCloud,
   clearAllEstablishmentsInCloud,
   subscribeToRestaurantData,
+  fetchRestaurantDataFromCloud,
   pushRestaurantDataToCloud,
   fetchAllEstablishmentsFromCloud
 } from '../lib/firestoreSync';
@@ -38,12 +39,25 @@ export type DeviceMode = 'auto' | 'mobile' | 'tablet' | 'desktop' | 'kiosk';
 export type UIDensity = 'compact' | 'comfort' | 'spacious';
 export type ColorTheme = 'yellow' | 'emerald' | 'blue' | 'purple';
 export type ThemeMode = 'light' | 'dark';
+export type AppTabId = 'overview' | 'pos' | 'orders' | 'tables' | 'stock' | 'reports' | 'kds';
+export type RealtimeStatus = 'live' | 'reconnecting' | 'offline';
+
+export interface NewOrderNotification {
+  orderId: string;
+  orderNumber: number;
+  tableNumber: number;
+  customerName: string;
+  source: string;
+  total: number;
+  createdAt: string;
+}
 
 interface RestaurantContextType {
   // Multi-Restaurant Account & Tenant state
   currentRestaurant: RestaurantAccount;
   registeredRestaurants: RestaurantAccount[];
   loginRestaurant: (usernameOrEmail: string, pinOrPass: string, staffUser?: StaffUser) => Promise<{ success: boolean; error?: string }>;
+  loginRestaurantByAdmin: (restaurantId: string) => Promise<{ success: boolean; error?: string }>;
   registerRestaurant: (accountData: Omit<RestaurantAccount, 'id' | 'createdAt'>) => Promise<{ success: boolean; pending?: boolean; message?: string; error?: string }>;
   approveRestaurantAccount: (restaurantId: string) => Promise<{ success: boolean; error?: string }>;
   rejectRestaurantAccount: (restaurantId: string, reason?: string) => Promise<{ success: boolean; error?: string }>;
@@ -56,9 +70,15 @@ interface RestaurantContextType {
   switchRestaurant: (restaurantId: string) => void;
   logoutRestaurant: () => void;
 
-  // Auth state
+  // Auth & Real-time status state
   currentUser: StaffUser | null;
   isAuthenticated: boolean;
+  isAuthLoading: boolean;
+  realtimeStatus: RealtimeStatus;
+  soundEnabled: boolean;
+  toggleSound: () => void;
+  newOrderNotification: NewOrderNotification | null;
+  dismissOrderNotification: () => void;
   staffUsers: StaffUser[];
   adminEmail: string;
   updateAdminEmail: (email: string, customName?: string) => void;
@@ -431,15 +451,131 @@ function areOrdersEqual(a: Order[], b: Order[]): boolean {
   return true;
 }
 
+const DEFAULT_CLEAN_TABLES: Table[] = INITIAL_TABLES.map(t => ({
+  ...t,
+  status: 'available' as const,
+  currentOrderId: undefined,
+  reservedFor: undefined,
+  reservedTime: undefined
+}));
+
+const VALID_APP_TABS: Set<AppTabId> = new Set([
+  'overview',
+  'pos',
+  'orders',
+  'tables',
+  'stock',
+  'reports',
+  'kds'
+]);
+
+function sanitizeAccountForClient(acc: RestaurantAccount): RestaurantAccount {
+  const { passwordPin: _p, ...rest } = acc as any;
+  return { ...rest, passwordPin: '' };
+}
+
+function sanitizeAccountsForStorage(list: RestaurantAccount[]): RestaurantAccount[] {
+  return cleanLegacyAccounts(list).map(sanitizeAccountForClient);
+}
+
+function dedupeOrdersById(list: Order[]): Order[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Map<string, Order>();
+  for (const order of list) {
+    if (!order || !order.id) continue;
+    const prev = seen.get(order.id);
+    if (!prev) {
+      seen.set(order.id, order);
+    } else {
+      const prevTime = new Date(prev.updatedAt || prev.createdAt || 0).getTime();
+      const nextTime = new Date(order.updatedAt || order.createdAt || 0).getTime();
+      if (nextTime >= prevTime) {
+        seen.set(order.id, order);
+      }
+    }
+  }
+  return Array.from(seen.values()).sort((a, b) => {
+    const tA = new Date(a.createdAt || 0).getTime();
+    const tB = new Date(b.createdAt || 0).getTime();
+    if (tB !== tA) return tB - tA;
+    return Number(b.orderNumber || 0) - Number(a.orderNumber || 0);
+  });
+}
+
+function areTablesEqual(a: Table[], b: Table[]): boolean {
+  if (a === b) return true;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (
+      a[i]?.id !== b[i]?.id ||
+      a[i]?.status !== b[i]?.status ||
+      a[i]?.currentOrderId !== b[i]?.currentOrderId ||
+      a[i]?.number !== b[i]?.number
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Shared Web Audio API context unlocked on first user gesture for reliable sound chimes
+let sharedAudioCtx: AudioContext | null = null;
+
+function ensureAudioContext(): AudioContext | null {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === 'suspended') {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  } catch {
+    return null;
+  }
+}
+
+function playOrderNotificationChime() {
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(587.33, now);
+    gain1.gain.setValueAtTime(0.22, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.45);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(880, now + 0.14);
+    gain2.gain.setValueAtTime(0.28, now + 0.14);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.14);
+    osc2.stop(now + 0.8);
+  } catch {}
+}
+
 export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Accounts
+  // Accounts (never persist plaintext passwords in browser localStorage)
   const [registeredRestaurants, setRegisteredRestaurants] = useState<RestaurantAccount[]>(() => {
     const saved = localStorage.getItem('registered_restaurants');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return cleanLegacyAccounts(parsed);
+          return sanitizeAccountsForStorage(parsed);
         }
       } catch (e) {
         console.error('Failed to parse registered_restaurants', e);
@@ -456,7 +592,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       try {
         const parsed = JSON.parse(savedList);
         if (Array.isArray(parsed)) {
-          list = cleanLegacyAccounts(parsed);
+          list = sanitizeAccountsForStorage(parsed);
         }
       } catch (e) {
         console.error('Failed to parse saved restaurants', e);
@@ -469,10 +605,60 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return list[0] || DEFAULT_EMPTY_RESTAURANT;
   });
 
-  // Mandatory Login on Every Entry (Always false initially)
+  // Persistent session auth (restored via HttpOnly cookie backed by Firestore)
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
   const [currentUser, setCurrentUser] = useState<StaffUser | null>(null);
+  const [realtimeStatus, setRealtimeStatus] = useState<RealtimeStatus>('reconnecting');
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('cafe_sound_enabled');
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const soundEnabledRef = React.useRef<boolean>(soundEnabled);
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  const toggleSound = useCallback(() => {
+    setSoundEnabled(prev => {
+      const next = !prev;
+      try {
+        localStorage.setItem('cafe_sound_enabled', String(next));
+      } catch {}
+      if (next) {
+        ensureAudioContext();
+        playOrderNotificationChime();
+      }
+      return next;
+    });
+  }, []);
+
+  const [newOrderNotification, setNewOrderNotification] = useState<NewOrderNotification | null>(null);
+  const notificationTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dismissOrderNotification = useCallback(() => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current);
+      notificationTimerRef.current = null;
+    }
+    setNewOrderNotification(null);
+  }, []);
+
+  // Unlock audio context automatically on first interaction
+  useEffect(() => {
+    const unlock = () => {
+      ensureAudioContext();
+    };
+    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    window.addEventListener('keydown', unlock, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
 
   const [adminEmail, setAdminEmailState] = useState<string>(() => {
     return currentRestaurant.email || 'administrateur@gmail.com';
@@ -484,11 +670,21 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return INITIAL_STAFF_USERS.map(u => (u.role === 'admin' ? { ...u, name, email } : u));
   });
 
-  // View state
-  const [activeTab, setActiveTabState] = useState<'overview' | 'pos' | 'orders' | 'tables' | 'stock' | 'reports' | 'kds'>('overview');
+  // View state (restored across refreshes)
+  const [activeTab, setActiveTabState] = useState<AppTabId>(() => {
+    try {
+      const savedTab = localStorage.getItem('cafe_active_tab') as AppTabId | null;
+      if (savedTab && VALID_APP_TABS.has(savedTab)) {
+        return savedTab;
+      }
+    } catch {}
+    return 'overview';
+  });
 
-  const setActiveTab = (tab: 'overview' | 'pos' | 'orders' | 'tables' | 'stock' | 'reports' | 'kds') => {
-    localStorage.setItem('cafe_active_tab', tab);
+  const setActiveTab = (tab: AppTabId) => {
+    try {
+      localStorage.setItem('cafe_active_tab', tab);
+    } catch {}
     setActiveTabState(tab);
   };
 
@@ -576,54 +772,121 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setThemeModeState(mode);
   };
 
-  // Helper to load scoped restaurant data from localStorage
-  const loadScopedData = (username: string) => {
-    const key = `cafe_store_${username.toLowerCase()}`;
-    const raw = localStorage.getItem(key);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        return {
-          menuItems: parsed.menuItems || INITIAL_MENU_ITEMS,
-          orders: parsed.orders || [],
-          tables: parsed.tables || INITIAL_TABLES,
-          inventory: parsed.inventory || INITIAL_INVENTORY,
-          stockMovements: parsed.stockMovements || [],
-          financialSummary: parsed.financialSummary || computeFinancialSummaryFromOrders(parsed.orders || [])
-        };
-      } catch (e) {
-        console.error('Failed to parse restaurant scoped data', e);
-      }
-    }
-    // New restaurant: start with clean zero statistics
-    return {
-      menuItems: INITIAL_MENU_ITEMS,
-      orders: [],
-      tables: INITIAL_TABLES.map(t => ({ ...t, status: 'available' as const, currentOrderId: undefined, reservedFor: undefined, reservedTime: undefined })),
-      inventory: INITIAL_INVENTORY,
-      stockMovements: [],
-      financialSummary: createZeroFinancialSummary()
-    };
-  };
+  // Scoped States — authoritative data comes from Firestore / server (never localStorage as orders DB)
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(INITIAL_MENU_ITEMS);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [tables, setTables] = useState<Table[]>(DEFAULT_CLEAN_TABLES);
+  const [inventory, setInventory] = useState<InventoryItem[]>(INITIAL_INVENTORY);
+  const [stockMovements, setStockMovements] = useState<StockMovement[]>(INITIAL_STOCK_MOVEMENTS);
+  const [financialSummary, setFinancialSummary] = useState<FinancialSummary>(() => createZeroFinancialSummary());
 
-  const initialData = loadScopedData(currentRestaurant.username);
-
-  // Scoped States
-  const [menuItems, setMenuItems] = useState<MenuItem[]>(initialData.menuItems);
-  const [orders, setOrders] = useState<Order[]>(initialData.orders);
-  const [tables, setTables] = useState<Table[]>(initialData.tables);
-  const [inventory, setInventory] = useState<InventoryItem[]>(initialData.inventory);
-  const [stockMovements, setStockMovements] = useState<StockMovement[]>(initialData.stockMovements);
-  const [financialSummary, setFinancialSummary] = useState<FinancialSummary>(initialData.financialSummary);
   const lastServerUpdateRef = React.useRef<string>('');
-  const isSavingRef = React.useRef<boolean>(false);
-  const ordersRef = React.useRef<Order[]>(initialData.orders);
+  const ordersRevisionRef = React.useRef<number>(0);
+  const ordersRef = React.useRef<Order[]>([]);
+  const tablesRef = React.useRef<Table[]>(DEFAULT_CLEAN_TABLES);
+  const seenOrderIdsRef = React.useRef<Set<string>>(new Set());
+  const hasHydratedOrdersRef = React.useRef<boolean>(false);
+  const realtimeStatusRef = React.useRef<RealtimeStatus>('reconnecting');
+  const currentUsernameRef = React.useRef<string>((currentRestaurant.username || '').toLowerCase());
 
   useEffect(() => {
     ordersRef.current = orders;
   }, [orders]);
 
-  // POS Draft Order Persistence
+  useEffect(() => {
+    tablesRef.current = tables;
+  }, [tables]);
+
+  useEffect(() => {
+    realtimeStatusRef.current = realtimeStatus;
+  }, [realtimeStatus]);
+
+  useEffect(() => {
+    currentUsernameRef.current = (currentRestaurant.username || '').toLowerCase();
+  }, [currentRestaurant.username]);
+
+  // Apply authoritative remote restaurant data with deduplication & new-order chime/toast
+  const applyRemoteRestaurantData = useCallback((remoteData: any, options?: { isInitial?: boolean }) => {
+    if (!remoteData || typeof remoteData !== 'object') return;
+
+    const incomingRev = Number(remoteData.ordersRevision || 0);
+    if (!options?.isInitial && incomingRev > 0 && incomingRev < ordersRevisionRef.current) {
+      return;
+    }
+
+    const rawOrders: Order[] = Array.isArray(remoteData.orders) ? remoteData.orders : ordersRef.current;
+    const dedupedOrders = dedupeOrdersById(rawOrders);
+
+    // Detect truly new incoming orders after initial hydration
+    if (options?.isInitial || !hasHydratedOrdersRef.current) {
+      const nextSeen = new Set<string>();
+      for (const o of dedupedOrders) {
+        if (o?.id) nextSeen.add(o.id);
+      }
+      seenOrderIdsRef.current = nextSeen;
+      hasHydratedOrdersRef.current = true;
+    } else {
+      const newlyArrived = dedupedOrders.filter(
+        o => o && o.id && !seenOrderIdsRef.current.has(o.id)
+      );
+      for (const o of dedupedOrders) {
+        if (o?.id) seenOrderIdsRef.current.add(o.id);
+      }
+      const brandNew = newlyArrived.filter(o => o.status === 'new');
+      if (brandNew.length > 0) {
+        const latest = brandNew[0];
+        if (soundEnabledRef.current) {
+          playOrderNotificationChime();
+        }
+        if (notificationTimerRef.current) {
+          clearTimeout(notificationTimerRef.current);
+        }
+        setNewOrderNotification({
+          orderId: latest.id,
+          orderNumber: latest.orderNumber,
+          tableNumber: latest.tableNumber,
+          customerName: latest.customerName,
+          source: latest.createdBy || 'Menu QR',
+          total: latest.total,
+          createdAt: latest.createdAt
+        });
+        notificationTimerRef.current = setTimeout(() => {
+          setNewOrderNotification(null);
+          notificationTimerRef.current = null;
+        }, 7000);
+      }
+    }
+
+    if (incomingRev > ordersRevisionRef.current) {
+      ordersRevisionRef.current = incomingRev;
+    }
+    if (remoteData.updatedAt) {
+      lastServerUpdateRef.current = remoteData.updatedAt;
+    }
+
+    if (Array.isArray(remoteData.menuItems)) {
+      setMenuItems(remoteData.menuItems);
+    }
+    if (Array.isArray(remoteData.orders) && (options?.isInitial || !areOrdersEqual(dedupedOrders, ordersRef.current))) {
+      ordersRef.current = dedupedOrders;
+      setOrders(dedupedOrders);
+    }
+    if (Array.isArray(remoteData.tables) && (options?.isInitial || !areTablesEqual(remoteData.tables, tablesRef.current))) {
+      tablesRef.current = remoteData.tables;
+      setTables(remoteData.tables);
+    }
+    if (Array.isArray(remoteData.inventory)) {
+      setInventory(remoteData.inventory);
+    }
+    if (Array.isArray(remoteData.stockMovements)) {
+      setStockMovements(remoteData.stockMovements);
+    }
+
+    const computedSummary = computeFinancialSummaryFromOrders(dedupedOrders);
+    setFinancialSummary(computedSummary);
+  }, []);
+
+  // POS Draft Order Persistence (UI draft only, NOT orders DB)
   const loadInitialDraft = (username: string) => {
     try {
       const raw = localStorage.getItem(`draft_order_${username.toLowerCase()}`);
@@ -644,7 +907,9 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   useEffect(() => {
     if (currentRestaurant.username) {
-      localStorage.setItem(`draft_order_${currentRestaurant.username.toLowerCase()}`, JSON.stringify(draftOrder));
+      try {
+        localStorage.setItem(`draft_order_${currentRestaurant.username.toLowerCase()}`, JSON.stringify(draftOrder));
+      } catch {}
     }
   }, [draftOrder, currentRestaurant.username]);
 
@@ -652,58 +917,58 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const emptyDraft = { customerName: '', tableNumber: 1, items: [], discountPercent: 0, orderNotes: '' };
     setDraftOrder(emptyDraft);
     if (currentRestaurant.username) {
-      localStorage.removeItem(`draft_order_${currentRestaurant.username.toLowerCase()}`);
+      try {
+        localStorage.removeItem(`draft_order_${currentRestaurant.username.toLowerCase()}`);
+      } catch {}
     }
   };
 
-  // Sync to Firestore Cloud Database, Server and localStorage on changes
+  // Persist non-order operational state (menu, tables, inventory, stockMovements) via server atomic endpoint
   const persistCurrentRestaurantData = useCallback(
-    (newOrders: Order[], newTables: Table[], newInventory: InventoryItem[], newStockMovements: StockMovement[], newMenuItems: MenuItem[]) => {
-      const username = currentRestaurant.username.toLowerCase();
+    (newOrders: Order[], newTables: Table[], newInventory: InventoryItem[], newStockMovements: StockMovement[], newMenuItems: MenuItem[], includeOrders = false) => {
+      const username = (currentUsernameRef.current || '').toLowerCase();
+      if (!username) return;
       const updatedSummary = computeFinancialSummaryFromOrders(newOrders);
       setFinancialSummary(updatedSummary);
 
       const timestamp = new Date().toISOString();
       lastServerUpdateRef.current = timestamp;
-      isSavingRef.current = true;
 
-      const payload = {
-        orders: newOrders,
+      const bodyPayload: Record<string, any> = {
         tables: newTables,
         inventory: newInventory,
         stockMovements: newStockMovements,
         menuItems: newMenuItems,
-        financialSummary: updatedSummary,
         updatedAt: timestamp
       };
+      if (includeOrders) {
+        bodyPayload.orders = newOrders;
+        bodyPayload.financialSummary = updatedSummary;
+      }
 
-      // 1. Save locally
-      localStorage.setItem(`cafe_store_${username}`, JSON.stringify(payload));
-
-      // 2. Push to Firestore Cloud Database (for instant multi-device sync across PC, mobile, tablet, laptop)
-      pushRestaurantDataToCloud(username, payload).catch(err => {
-        console.warn('Firestore cloud push notice:', err);
-      });
-
-      // 3. Push to Server API backup
-      fetch(`/api/restaurants/${username}/data?t=${Date.now()}`, {
+      fetch(`/api/restaurants/${encodeURIComponent(username)}/data`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'no-cache, no-store'
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(bodyPayload)
       })
-        .then(() => {
-          setTimeout(() => {
-            isSavingRef.current = false;
-          }, 1000);
+        .then(res => (res.ok ? res.json() : null))
+        .then(json => {
+          if (json?.ordersRevision && Number(json.ordersRevision) > ordersRevisionRef.current) {
+            ordersRevisionRef.current = Number(json.ordersRevision);
+          }
+          if (json?.data) {
+            applyRemoteRestaurantData(json.data);
+          }
         })
-        .catch(err => {
-          isSavingRef.current = false;
+        .catch(() => {
+          pushRestaurantDataToCloud(username, bodyPayload).catch(() => {});
         });
     },
-    [currentRestaurant.username]
+    [applyRemoteRestaurantData]
   );
 
   // Menu Management & Public QR Modal State
@@ -760,9 +1025,22 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     if (confirmationMethod === 'password') {
-      const establishmentPass = currentRestaurant.passwordPin || '121107';
-      if (!passwordInput || (passwordInput !== establishmentPass && passwordInput !== '121107' && passwordInput !== '8426')) {
-        return { success: false, error: "Mot de passe de l'établissement incorrect." };
+      if (!passwordInput || !passwordInput.trim()) {
+        return { success: false, error: "Veuillez saisir le mot de passe de l'établissement." };
+      }
+      try {
+        const verifyRes = await fetch('/api/accounts/verify-password', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passwordPin: passwordInput.trim() })
+        });
+        const verifyJson = await verifyRes.json().catch(() => null);
+        if (!verifyRes.ok || !verifyJson?.valid) {
+          return { success: false, error: verifyJson?.error || "Mot de passe de l'établissement incorrect." };
+        }
+      } catch {
+        return { success: false, error: "Impossible de vérifier le mot de passe côté serveur." };
       }
     } else {
       // SMS verification
@@ -777,27 +1055,28 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }
     }
 
-    const updatedAccount: RestaurantAccount = {
+    const updatedAccount: RestaurantAccount = sanitizeAccountForClient({
       ...currentRestaurant,
       ordersStockPin: cleanOrders,
       ordersPin: cleanOrders,
       stockPin: cleanStock,
       reportsPin: cleanReports
-    };
+    });
 
     setCurrentRestaurantState(updatedAccount);
-    setRegisteredRestaurants(prev => prev.map(r => (r.id === updatedAccount.id ? updatedAccount : r)));
+    setRegisteredRestaurants(prev => {
+      const next = sanitizeAccountsForStorage(prev.map(r => (r.id === updatedAccount.id ? updatedAccount : r)));
+      localStorage.setItem('registered_restaurants', JSON.stringify(next));
+      return next;
+    });
     localStorage.setItem('current_restaurant', JSON.stringify(updatedAccount));
-    localStorage.setItem(
-      'registered_restaurants',
-      JSON.stringify(registeredRestaurants.map(r => (r.id === updatedAccount.id ? updatedAccount : r)))
-    );
 
     saveEstablishmentToCloud(updatedAccount).catch(e => console.warn('Cloud save pin error:', e));
 
     try {
       await fetch('/api/accounts/update-info', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           username: updatedAccount.username,
@@ -816,11 +1095,11 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const updateOrdersStockPin = async (newPin: string) => {
     const cleanPin = newPin.trim();
     if (!cleanPin || cleanPin.length < 4) return;
-    const updatedRest: RestaurantAccount = {
+    const updatedRest: RestaurantAccount = sanitizeAccountForClient({
       ...currentRestaurant,
       ordersStockPin: cleanPin,
       ordersPin: cleanPin
-    };
+    });
     setCurrentRestaurantState(updatedRest);
     setRegisteredRestaurants(prev => prev.map(r => (r.id === updatedRest.id ? updatedRest : r)));
     localStorage.setItem('current_restaurant', JSON.stringify(updatedRest));
@@ -828,6 +1107,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       await fetch('/api/accounts/update-info', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: updatedRest.username, ordersStockPin: cleanPin, ordersPin: cleanPin })
       });
@@ -837,7 +1117,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const updateReportsPin = async (newPin: string) => {
     const cleanPin = newPin.trim();
     if (!cleanPin || cleanPin.length < 4) return;
-    const updatedRest: RestaurantAccount = { ...currentRestaurant, reportsPin: cleanPin };
+    const updatedRest: RestaurantAccount = sanitizeAccountForClient({ ...currentRestaurant, reportsPin: cleanPin });
     setCurrentRestaurantState(updatedRest);
     setRegisteredRestaurants(prev => prev.map(r => (r.id === updatedRest.id ? updatedRest : r)));
     localStorage.setItem('current_restaurant', JSON.stringify(updatedRest));
@@ -845,6 +1125,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       await fetch('/api/accounts/update-info', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: updatedRest.username, reportsPin: cleanPin })
       });
@@ -920,20 +1201,47 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [paymentOrder, setPaymentOrder] = useState<Order | null>(null);
   const [selectedTableForPos, setSelectedTableForPos] = useState<number | null>(null);
 
-  // Cross-device synchronization function for accounts and active restaurant data
+  // Apply a restaurant account's data into React state (never persists passwords to browser storage)
+  const applyRestaurantAccountData = useCallback((account: RestaurantAccount, serverData?: any) => {
+    const safeAcc = sanitizeAccountForClient(account);
+    setCurrentRestaurantState(safeAcc);
+    localStorage.setItem('current_restaurant_id', safeAcc.id);
+    currentUsernameRef.current = (safeAcc.username || '').toLowerCase();
+    ordersRevisionRef.current = 0;
+    hasHydratedOrdersRef.current = false;
+    seenOrderIdsRef.current = new Set();
+
+    if (serverData) {
+      applyRemoteRestaurantData(serverData, { isInitial: true });
+    } else {
+      setOrders([]);
+      ordersRef.current = [];
+      setTables(DEFAULT_CLEAN_TABLES);
+      tablesRef.current = DEFAULT_CLEAN_TABLES;
+      setMenuItems(INITIAL_MENU_ITEMS);
+      setInventory(INITIAL_INVENTORY);
+      setStockMovements(INITIAL_STOCK_MOVEMENTS);
+      setFinancialSummary(createZeroFinancialSummary());
+    }
+
+    const formattedName = safeAcc.username;
+    setAdminEmailState(safeAcc.email || `${safeAcc.username}@restaurant.com`);
+    setStaffUsers(INITIAL_STAFF_USERS.map(u => (u.role === 'admin' ? { ...u, name: formattedName, email: safeAcc.email } : u)));
+  }, [applyRemoteRestaurantData]);
+
+  // Cross-device resynchronization (used on reconnect, focus, online, and manual refresh)
   const syncServerState = useCallback(async () => {
     try {
-      // 1. Sync accounts & pending registration requests with merge protection
       const accRes = await fetch(`/api/accounts?t=${Date.now()}`, {
         headers: { 'Cache-Control': 'no-cache, no-store' }
       });
       if (accRes.ok) {
         const accData = await accRes.json();
         if (accData && Array.isArray(accData.accounts)) {
-          const cleaned = cleanLegacyAccounts(accData.accounts);
+          const cleaned = sanitizeAccountsForStorage(accData.accounts);
           if (cleaned.length > 0) {
             setRegisteredRestaurants(prev => {
-              const merged = mergeAccounts(cleaned, prev);
+              const merged = sanitizeAccountsForStorage(mergeAccounts(cleaned, prev));
               localStorage.setItem('registered_restaurants', JSON.stringify(merged));
               return merged;
             });
@@ -941,60 +1249,85 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         }
       }
 
-      // 2. Sync active restaurant data (orders, stats, tables, etc.) across mobile/laptop/PC
-      if (currentRestaurant && currentRestaurant.username && !isSavingRef.current) {
-        const username = currentRestaurant.username.toLowerCase();
-        const dataRes = await fetch(`/api/restaurants/${username}/data?t=${Date.now()}`, {
+      const username = currentUsernameRef.current;
+      if (username && isAuthenticated) {
+        const dataRes = await fetch(`/api/restaurants/${encodeURIComponent(username)}/data?t=${Date.now()}`, {
+          credentials: 'include',
           headers: { 'Cache-Control': 'no-cache, no-store' }
         });
         if (dataRes.ok) {
           const resJson = await dataRes.json();
-          const serverData = resJson.data;
-
-          if (serverData) {
-            const hasOrderChanges = serverData.orders && !areOrdersEqual(serverData.orders, ordersRef.current);
-            const hasNewTimestamp = serverData.updatedAt && serverData.updatedAt !== lastServerUpdateRef.current;
-
-            if (hasOrderChanges || hasNewTimestamp) {
-              lastServerUpdateRef.current = serverData.updatedAt || new Date().toISOString();
-
-              if (serverData.menuItems) setMenuItems(serverData.menuItems);
-              if (serverData.orders) setOrders(serverData.orders);
-              if (serverData.tables) setTables(serverData.tables);
-              if (serverData.inventory) setInventory(serverData.inventory);
-              if (serverData.stockMovements) setStockMovements(serverData.stockMovements);
-
-              const computedSummary = serverData.financialSummary || computeFinancialSummaryFromOrders(serverData.orders || []);
-              setFinancialSummary(computedSummary);
-
-              localStorage.setItem(
-                `cafe_store_${username}`,
-                JSON.stringify({
-                  menuItems: serverData.menuItems || initialData.menuItems,
-                  orders: serverData.orders || [],
-                  tables: serverData.tables || initialData.tables,
-                  inventory: serverData.inventory || initialData.inventory,
-                  stockMovements: serverData.stockMovements || [],
-                  financialSummary: computedSummary,
-                  updatedAt: lastServerUpdateRef.current
-                })
-              );
-            }
+          if (resJson?.data) {
+            applyRemoteRestaurantData(resJson.data);
+          }
+        } else if (dataRes.status === 401) {
+          // Session truly expired on server
+          setIsAuthenticated(false);
+          setCurrentUser(null);
+        } else {
+          // Fallback one-shot Firestore read
+          const cloudData = await fetchRestaurantDataFromCloud(username);
+          if (cloudData) {
+            applyRemoteRestaurantData(cloudData);
           }
         }
       }
-    } catch (e) {
-      // Background sync silently catches network fluctuations
+    } catch {
+      const username = currentUsernameRef.current;
+      if (username && isAuthenticated) {
+        const cloudData = await fetchRestaurantDataFromCloud(username);
+        if (cloudData) {
+          applyRemoteRestaurantData(cloudData);
+        }
+      }
     }
-  }, [currentRestaurant, initialData.menuItems, initialData.tables, initialData.inventory]);
+  }, [isAuthenticated, applyRemoteRestaurantData]);
 
-  // Real-time Cloud Database Listeners (Firestore + Server Fallback)
+  // Restore persistent session on app startup (survives page reload & browser close/reopen)
   useEffect(() => {
-    // 1. Subscribe in real-time to Establishments & Demandes from Firestore
+    let cancelled = false;
+    fetch('/api/accounts/session', {
+      credentials: 'include',
+      headers: { 'Cache-Control': 'no-cache, no-store' }
+    })
+      .then(async res => {
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then(json => {
+        if (cancelled) return;
+        if (json?.authenticated && json.account) {
+          applyRestaurantAccountData(json.account, json.data);
+          const restoredUser: StaffUser = json.user || {
+            id: `usr-${json.account.id}-admin`,
+            name: json.account.restaurantName || json.account.username,
+            role: 'admin',
+            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+            email: json.account.email
+          };
+          setCurrentUser(restoredUser);
+          setIsAuthenticated(true);
+          unlockPin('8426');
+          unlockPin('0808');
+          unlockPin('5656');
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setIsAuthLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applyRestaurantAccountData]);
+
+  // Real-time Cloud Database Listeners (Establishments list)
+  useEffect(() => {
     const unsubscribeEstablishments = subscribeToEstablishments(
       cloudAccounts => {
         if (cloudAccounts && Array.isArray(cloudAccounts)) {
-          const cleaned = cleanLegacyAccounts(cloudAccounts);
+          const cleaned = sanitizeAccountsForStorage(cloudAccounts);
           if (cleaned.length === 0) {
             setRegisteredRestaurants([]);
             localStorage.setItem('registered_restaurants', '[]');
@@ -1005,13 +1338,15 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           setRegisteredRestaurants(cleaned);
           localStorage.setItem('registered_restaurants', JSON.stringify(cleaned));
 
-          // Also update current restaurant state if its info was modified or approved in cloud
           setCurrentRestaurantState(prev => {
             const matched = cleaned.find(a => a.id === prev.id || a.username === prev.username);
-            if (matched && (matched.status !== prev.status || matched.restaurantName !== prev.restaurantName)) {
-              return { ...prev, ...matched };
+            if (matched) {
+              if (matched.status !== prev.status || matched.restaurantName !== prev.restaurantName || matched.publicMenuBaseUrl !== prev.publicMenuBaseUrl) {
+                return { ...prev, ...matched };
+              }
+              return prev;
             }
-            return matched || cleaned[0] || DEFAULT_EMPTY_RESTAURANT;
+            return cleaned[0] || DEFAULT_EMPTY_RESTAURANT;
           });
         }
       },
@@ -1025,88 +1360,76 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     };
   }, []);
 
-  // 2. Subscribe in real-time to active restaurant operational data and statistics
+  // PRIMARY Real-Time Sync: Persistent Firestore onSnapshot listener (works across ALL Google Cloud Run instances!)
+  // NOTE: Dependencies strictly scoped to [username, isAuthenticated] so listener is NEVER torn down on state updates
   useEffect(() => {
-    if (!currentRestaurant || !currentRestaurant.username) return;
+    if (!isAuthenticated || !currentRestaurant || !currentRestaurant.username) return;
 
     const username = currentRestaurant.username.toLowerCase();
-    const unsubscribeData = subscribeToRestaurantData(username, cloudData => {
-      if (!cloudData || isSavingRef.current) return;
-
-      if (cloudData.updatedAt && cloudData.updatedAt !== lastServerUpdateRef.current) {
-        lastServerUpdateRef.current = cloudData.updatedAt;
-
-        if (cloudData.menuItems) setMenuItems(cloudData.menuItems);
-        if (cloudData.orders) setOrders(cloudData.orders);
-        if (cloudData.tables) setTables(cloudData.tables);
-        if (cloudData.inventory) setInventory(cloudData.inventory);
-        if (cloudData.stockMovements) setStockMovements(cloudData.stockMovements);
-
-        const computedSummary =
-          cloudData.financialSummary || computeFinancialSummaryFromOrders(cloudData.orders || []);
-        setFinancialSummary(computedSummary);
-
-        localStorage.setItem(
-          `cafe_store_${username}`,
-          JSON.stringify({
-            menuItems: cloudData.menuItems || initialData.menuItems,
-            orders: cloudData.orders || [],
-            tables: cloudData.tables || initialData.tables,
-            inventory: cloudData.inventory || initialData.inventory,
-            stockMovements: cloudData.stockMovements || [],
-            financialSummary: computedSummary,
-            updatedAt: cloudData.updatedAt
-          })
-        );
+    const unsubscribeData = subscribeToRestaurantData(
+      username,
+      cloudData => {
+        applyRemoteRestaurantData(cloudData);
+      },
+      {
+        onStatus: status => {
+          setRealtimeStatus(status);
+        },
+        onError: () => {
+          setRealtimeStatus('reconnecting');
+          syncServerState();
+        }
       }
-    });
+    );
 
     return () => {
       unsubscribeData();
     };
-  }, [currentRestaurant.username, initialData.menuItems, initialData.tables, initialData.inventory]);
+  }, [isAuthenticated, currentRestaurant.username, applyRemoteRestaurantData, syncServerState]);
 
-  // 3. Ultra-fast Server-Sent Events (SSE) stream listener for instant live multi-device sync
+  // SECONDARY Real-Time Sync: SSE stream with exponential backoff reconnect + immediate resync on reconnect
   useEffect(() => {
-    if (!currentRestaurant || !currentRestaurant.username) return;
+    if (!isAuthenticated || !currentRestaurant || !currentRestaurant.username) return;
 
     const username = currentRestaurant.username.toLowerCase();
     let eventSource: EventSource | null = null;
-    let reconnectTimer: any = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let retryDelay = 2000;
     let isDisposed = false;
+    let hasConnectedOnce = false;
 
     const connectSSE = () => {
       if (isDisposed) return;
       try {
-        eventSource = new EventSource(`/api/restaurants/${username}/stream`);
+        eventSource = new EventSource(`/api/restaurants/${encodeURIComponent(username)}/stream`, {
+          withCredentials: true
+        });
 
-        eventSource.onmessage = (event) => {
+        eventSource.onopen = () => {
+          retryDelay = 2000;
+          if (hasConnectedOnce) {
+            // Reconnected after a network drop — resync full latest state from server/Firestore
+            syncServerState();
+          }
+          hasConnectedOnce = true;
+        };
+
+        eventSource.onmessage = event => {
           try {
             const payload = JSON.parse(event.data);
             if (!payload) return;
-
-            if (payload.type === 'orders_update' && Array.isArray(payload.orders)) {
-              if (isSavingRef.current) return;
-              if (!areOrdersEqual(payload.orders, ordersRef.current)) {
-                setOrders(payload.orders);
-                if (payload.tables) setTables(payload.tables);
-                setFinancialSummary(computeFinancialSummaryFromOrders(payload.orders));
-                if (payload.updatedAt) lastServerUpdateRef.current = payload.updatedAt;
-              }
+            if (payload.type === 'connected' && payload.data) {
+              applyRemoteRestaurantData(payload.data);
+            } else if (payload.type === 'orders_update' && Array.isArray(payload.orders)) {
+              applyRemoteRestaurantData({
+                orders: payload.orders,
+                tables: payload.tables,
+                financialSummary: payload.financialSummary,
+                updatedAt: payload.updatedAt,
+                ordersRevision: payload.ordersRevision
+              });
             } else if (payload.type === 'data_updated' && payload.data) {
-              if (isSavingRef.current) return;
-              const serverData = payload.data;
-              if (serverData.orders && !areOrdersEqual(serverData.orders, ordersRef.current)) {
-                setOrders(serverData.orders);
-                if (serverData.tables) setTables(serverData.tables);
-                if (serverData.menuItems) setMenuItems(serverData.menuItems);
-                if (serverData.inventory) setInventory(serverData.inventory);
-                if (serverData.stockMovements) setStockMovements(serverData.stockMovements);
-                setFinancialSummary(
-                  serverData.financialSummary || computeFinancialSummaryFromOrders(serverData.orders || [])
-                );
-                if (payload.updatedAt) lastServerUpdateRef.current = payload.updatedAt;
-              }
+              applyRemoteRestaurantData(payload.data);
             }
           } catch {}
         };
@@ -1117,12 +1440,14 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             eventSource = null;
           }
           if (!isDisposed) {
-            reconnectTimer = setTimeout(connectSSE, 2000);
+            reconnectTimer = setTimeout(connectSSE, retryDelay);
+            retryDelay = Math.min(15000, Math.round(retryDelay * 1.5));
           }
         };
       } catch {
         if (!isDisposed) {
-          reconnectTimer = setTimeout(connectSSE, 2000);
+          reconnectTimer = setTimeout(connectSSE, retryDelay);
+          retryDelay = Math.min(15000, Math.round(retryDelay * 1.5));
         }
       }
     };
@@ -1134,35 +1459,38 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (reconnectTimer) clearTimeout(reconnectTimer);
       if (eventSource) eventSource.close();
     };
-  }, [currentRestaurant.username]);
+  }, [isAuthenticated, currentRestaurant.username, applyRemoteRestaurantData, syncServerState]);
 
-  // Real-time interval & visibility change synchronization (Active everywhere)
+  // Network reconnect, visibility change, and smart low-frequency fallback sync (zero wasted requests when Firestore live)
   useEffect(() => {
-    syncServerState();
+    if (!isAuthenticated) return;
 
-    const interval = setInterval(() => {
-      syncServerState();
-    }, 1500);
-
-    const handleFocus = () => {
+    const handleReconnect = () => {
       syncServerState();
     };
-
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         syncServerState();
       }
     };
 
-    window.addEventListener('focus', handleFocus);
+    const fallbackInterval = setInterval(() => {
+      if (realtimeStatusRef.current !== 'live' && document.visibilityState === 'visible') {
+        syncServerState();
+      }
+    }, 10000);
+
+    window.addEventListener('online', handleReconnect);
+    window.addEventListener('focus', handleReconnect);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      clearInterval(interval);
-      window.removeEventListener('focus', handleFocus);
+      clearInterval(fallbackInterval);
+      window.removeEventListener('online', handleReconnect);
+      window.removeEventListener('focus', handleReconnect);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [syncServerState]);
+  }, [isAuthenticated, syncServerState]);
 
   const updateAdminEmail = (newEmail: string, customName?: string) => {
     const formattedName = customName || formatNameFromEmail(newEmail);
@@ -1181,38 +1509,6 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
   };
 
-  // Apply a restaurant account's data into React state
-  const applyRestaurantAccountData = (account: RestaurantAccount, serverData?: any) => {
-    setCurrentRestaurantState(account);
-    localStorage.setItem('current_restaurant_id', account.id);
-
-    let dataToLoad;
-    if (serverData) {
-      dataToLoad = {
-        menuItems: serverData.menuItems || INITIAL_MENU_ITEMS,
-        orders: serverData.orders || [],
-        tables: serverData.tables || INITIAL_TABLES,
-        inventory: serverData.inventory || INITIAL_INVENTORY,
-        stockMovements: serverData.stockMovements || [],
-        financialSummary: serverData.financialSummary || computeFinancialSummaryFromOrders(serverData.orders || [])
-      };
-      localStorage.setItem(`cafe_store_${account.username.toLowerCase()}`, JSON.stringify(dataToLoad));
-    } else {
-      dataToLoad = loadScopedData(account.username);
-    }
-
-    setMenuItems(dataToLoad.menuItems);
-    setOrders(dataToLoad.orders);
-    setTables(dataToLoad.tables);
-    setInventory(dataToLoad.inventory);
-    setStockMovements(dataToLoad.stockMovements);
-    setFinancialSummary(dataToLoad.financialSummary);
-
-    const formattedName = account.username;
-    setAdminEmailState(account.email || `${account.username}@restaurant.com`);
-    setStaffUsers(INITIAL_STAFF_USERS.map(u => (u.role === 'admin' ? { ...u, name: formattedName, email: account.email } : u)));
-  };
-
   // Multi-Restaurant Login & Account Methods
   const refreshAccounts = async () => {
     try {
@@ -1220,7 +1516,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const cloudAccounts = await fetchAllEstablishmentsFromCloud();
       if (cloudAccounts && cloudAccounts.length > 0) {
         setRegisteredRestaurants(prev => {
-          const merged = mergeAccounts(cloudAccounts, prev);
+          const merged = sanitizeAccountsForStorage(mergeAccounts(cloudAccounts, prev));
           localStorage.setItem('registered_restaurants', JSON.stringify(merged));
           return merged;
         });
@@ -1231,7 +1527,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const data = await res.json();
       if (data && Array.isArray(data.accounts)) {
         setRegisteredRestaurants(prev => {
-          const merged = mergeAccounts(data.accounts, prev);
+          const merged = sanitizeAccountsForStorage(mergeAccounts(data.accounts, prev));
           localStorage.setItem('registered_restaurants', JSON.stringify(merged));
           return merged;
         });
@@ -1257,10 +1553,11 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       return { success: false, error: 'Veuillez saisir votre mot de passe ou code PIN.' };
     }
 
-    // Try server login first for multi-device sync
+    // Server-authenticated login (issues persistent HttpOnly session cookie stored in Firestore)
     try {
       const response = await fetch('/api/accounts/login', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ usernameOrEmail: cleanInput, passwordPin: cleanPin })
       });
@@ -1268,7 +1565,6 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const resData = await response.json();
 
       if (response.ok && resData.success && resData.account) {
-        // Cross-check if approved in Firestore/local list
         const cloudMatch = registeredRestaurants.find(
           r => (r.username && r.username.toLowerCase() === resData.account.username.toLowerCase()) || r.id === resData.account.id
         );
@@ -1278,7 +1574,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
         applyRestaurantAccountData(effectiveAccount, resData.data);
 
-        const userToSet: StaffUser = staffUser || {
+        const userToSet: StaffUser = staffUser || resData.user || {
           id: `usr-${effectiveAccount.id}-admin`,
           name: effectiveAccount.restaurantName || effectiveAccount.username,
           role: 'admin',
@@ -1293,56 +1589,11 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         unlockPin('5656');
         return { success: true };
       } else if (response.status === 403) {
-        // If server says pending, check if in fact approved in Firestore across devices!
-        const cloudMatch = registeredRestaurants.find(r => {
-          const rName = (r.restaurantName || '').toLowerCase();
-          const uName = (r.username || '').toLowerCase();
-          const email = (r.email || '').toLowerCase();
-          return rName === cleanInput || uName === cleanInput || email === cleanInput;
-        });
-
-        if (cloudMatch && cloudMatch.status === 'approved' && cloudMatch.passwordPin === cleanPin) {
-          applyRestaurantAccountData(cloudMatch);
-          setCurrentUser({
-            id: `usr-${cloudMatch.id}-admin`,
-            name: cloudMatch.restaurantName || cloudMatch.username,
-            role: 'admin',
-            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
-            email: cloudMatch.email
-          });
-          setIsAuthenticated(true);
-          unlockPin('8426');
-          unlockPin('0808');
-          unlockPin('5656');
-          return { success: true };
-        }
-
         return {
           success: false,
           error: resData.error || "Votre demande de création d'établissement est en attente d'approbation par le propriétaire de l'application."
         };
       } else if (response.status === 404) {
-        // Check if found in cloud accounts
-        const cloudMatch = registeredRestaurants.find(r => {
-          const rName = (r.restaurantName || '').toLowerCase();
-          const uName = (r.username || '').toLowerCase();
-          const email = (r.email || '').toLowerCase();
-          return rName === cleanInput || uName === cleanInput || email === cleanInput;
-        });
-
-        if (cloudMatch && cloudMatch.status === 'approved' && cloudMatch.passwordPin === cleanPin) {
-          applyRestaurantAccountData(cloudMatch);
-          setCurrentUser({
-            id: `usr-${cloudMatch.id}-admin`,
-            name: cloudMatch.restaurantName || cloudMatch.username,
-            role: 'admin',
-            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
-            email: cloudMatch.email
-          });
-          setIsAuthenticated(true);
-          return { success: true };
-        }
-
         return {
           success: false,
           error: resData.error || `L'établissement "${usernameOrEmail}" n'existe pas dans le système.`
@@ -1353,65 +1604,49 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           error: resData.error || 'Mot de passe incorrect.'
         };
       }
+      return {
+        success: false,
+        error: resData?.error || 'Impossible de vous connecter pour le moment.'
+      };
     } catch (e) {
-      console.warn('Server offline, checking local accounts fallback', e);
-    }
-
-    // Local fallback check
-    const matchedRestaurant = registeredRestaurants.find(r => {
-      const rName = (r.restaurantName || '').toLowerCase();
-      const uName = (r.username || '').toLowerCase();
-      const email = (r.email || '').toLowerCase();
-      const rPhoneDigits = (r.phone || '').replace(/\D/g, '');
-      const phoneMatch = cleanDigits.length >= 6 && rPhoneDigits.includes(cleanDigits);
-      return rName === cleanInput || uName === cleanInput || email === cleanInput || phoneMatch;
-    });
-
-    if (!matchedRestaurant) {
+      console.warn('Login server error:', e);
       return {
         success: false,
-        error: `L'établissement "${usernameOrEmail}" n'existe pas dans le système.`
+        error: 'Serveur temporairement inaccessible. Vérifiez votre connexion et réessayez.'
       };
     }
+  };
 
-    if (matchedRestaurant.passwordPin !== cleanPin) {
-      return {
-        success: false,
-        error: 'Mot de passe incorrect.'
-      };
+  const loginRestaurantByAdmin = async (restaurantId: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const response = await fetch('/api/admin/login-restaurant', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pin': '121107' },
+        body: JSON.stringify({ restaurantId, adminPin: '121107' })
+      });
+      const resData = await response.json();
+      if (response.ok && resData.success && resData.account) {
+        applyRestaurantAccountData(resData.account, resData.data);
+        setCurrentUser(
+          resData.user || {
+            id: `usr-${resData.account.id}-admin`,
+            name: resData.account.restaurantName || resData.account.username,
+            role: 'admin',
+            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
+            email: resData.account.email
+          }
+        );
+        setIsAuthenticated(true);
+        unlockPin('8426');
+        unlockPin('0808');
+        unlockPin('5656');
+        return { success: true };
+      }
+      return { success: false, error: resData.error || 'Connexion impossible.' };
+    } catch (err: any) {
+      return { success: false, error: err?.message || 'Erreur réseau.' };
     }
-
-    if (matchedRestaurant.status === 'pending') {
-      return {
-        success: false,
-        error: `Votre demande d'inscription pour "${matchedRestaurant.restaurantName}" est actuellement en attente d'approbation par le propriétaire de l'application. Veuillez patienter.`
-      };
-    }
-
-    if (matchedRestaurant.status === 'rejected') {
-      return {
-        success: false,
-        error: `La demande de création pour "${matchedRestaurant.restaurantName}" a été refusée par l'administrateur.`
-      };
-    }
-
-    applyRestaurantAccountData(matchedRestaurant);
-
-    const userToSet: StaffUser = staffUser || {
-      id: `usr-${matchedRestaurant.id}-admin`,
-      name: matchedRestaurant.restaurantName || matchedRestaurant.username,
-      role: 'admin',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
-      email: matchedRestaurant.email
-    };
-
-    setCurrentUser(userToSet);
-    setIsAuthenticated(true);
-    unlockPin('8426');
-    unlockPin('0808');
-    unlockPin('5656');
-
-    return { success: true };
   };
 
   const registerRestaurant = async (
@@ -1439,7 +1674,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     try {
       const freshCloudAccounts = await fetchAllEstablishmentsFromCloud();
       if (freshCloudAccounts && isRestaurantNameTaken(cleanName, freshCloudAccounts)) {
-        const merged = mergeAccounts(freshCloudAccounts, registeredRestaurants);
+        const merged = sanitizeAccountsForStorage(mergeAccounts(freshCloudAccounts, registeredRestaurants));
         setRegisteredRestaurants(merged);
         localStorage.setItem('registered_restaurants', JSON.stringify(merged));
         return {
@@ -1481,14 +1716,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       createdAt: new Date().toISOString()
     };
 
-    // 4. Save to Firestore Cloud Database (Demande created only when name doesn't exist)
-    try {
-      await saveEstablishmentToCloud(newAccount);
-    } catch (cloudErr) {
-      console.warn('Cloud register error:', cloudErr);
-    }
-
-    // 5. Sync to server API
+    // 4. Register through server API so password is scrypt-hashed before persisting to Firestore
     try {
       const response = await fetch('/api/accounts/register', {
         method: 'POST',
@@ -1503,29 +1731,33 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         })
       });
 
-      const resData = await response.json();
+      const resData = await response.json().catch(() => null);
 
-      if (response.ok) {
-        const serverAccount = resData.account || newAccount;
-        const updatedList = resData.accounts || [serverAccount, ...registeredRestaurants];
-        const merged = mergeAccounts(updatedList, registeredRestaurants);
-        setRegisteredRestaurants(merged);
-        localStorage.setItem('registered_restaurants', JSON.stringify(merged));
+      if (!response.ok) {
+        return {
+          success: false,
+          error: resData?.error || "Impossible de créer la demande d'établissement."
+        };
       }
+
+      const serverAccount = sanitizeAccountForClient(resData?.account || newAccount);
+      const updatedList = resData?.accounts || [serverAccount, ...registeredRestaurants];
+      const merged = sanitizeAccountsForStorage(mergeAccounts(updatedList, registeredRestaurants));
+      setRegisteredRestaurants(merged);
+      localStorage.setItem('registered_restaurants', JSON.stringify(merged));
+
+      return {
+        success: true,
+        pending: true,
+        message: "Votre demande de création d'établissement a été transmise avec succès ! Elle est visible en direct sur tous vos appareils."
+      };
     } catch (e) {
-      console.warn('Server offline, local/cloud registration active', e);
+      console.warn('Server offline during registration:', e);
+      return {
+        success: false,
+        error: "Serveur temporairement inaccessible. Veuillez réessayer dans un instant."
+      };
     }
-
-    // Optimistically register into local state
-    const mergedFallback = mergeAccounts([newAccount], registeredRestaurants);
-    setRegisteredRestaurants(mergedFallback);
-    localStorage.setItem('registered_restaurants', JSON.stringify(mergedFallback));
-
-    return {
-      success: true,
-      pending: true,
-      message: "Votre demande de création d'établissement a été transmise avec succès ! Elle est visible en direct sur tous vos appareils."
-    };
   };
 
   // Super Admin: Approve restaurant
@@ -1538,7 +1770,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         ? { ...r, status: 'approved' as const, approvedAt: new Date().toISOString() }
         : r
     );
-    const cleaned = cleanLegacyAccounts(updated);
+    const cleaned = sanitizeAccountsForStorage(updated);
     setRegisteredRestaurants(cleaned);
     localStorage.setItem('registered_restaurants', JSON.stringify(cleaned));
 
@@ -1565,7 +1797,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       });
       const data = await res.json();
       if (data && data.accounts && Array.isArray(data.accounts)) {
-        setRegisteredRestaurants(prev => mergeAccounts(data.accounts, prev));
+        setRegisteredRestaurants(prev => sanitizeAccountsForStorage(mergeAccounts(data.accounts, prev)));
       }
       return { success: true };
     } catch (err: any) {
@@ -1575,8 +1807,6 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   // Super Admin: Reject restaurant
   const rejectRestaurantAccount = async (restaurantId: string, reason?: string): Promise<{ success: boolean; error?: string }> => {
-    const targetAccount = registeredRestaurants.find(r => r.id === restaurantId || r.username === restaurantId);
-
     // 1. Cloud Firestore update
     try {
       await rejectEstablishmentInCloud(restaurantId, reason);
@@ -1589,7 +1819,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         ? { ...r, status: 'rejected' as const, rejectionReason: reason, rejectedAt: new Date().toISOString() }
         : r
     );
-    const cleaned = cleanLegacyAccounts(updated);
+    const cleaned = sanitizeAccountsForStorage(updated);
     setRegisteredRestaurants(cleaned);
     localStorage.setItem('registered_restaurants', JSON.stringify(cleaned));
 
@@ -1601,7 +1831,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       });
       const data = await res.json();
       if (data && data.accounts) {
-        setRegisteredRestaurants(prev => mergeAccounts(data.accounts, prev));
+        setRegisteredRestaurants(prev => sanitizeAccountsForStorage(mergeAccounts(data.accounts, prev)));
       }
       return { success: true };
     } catch (err: any) {
@@ -1621,12 +1851,12 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     const updated = registeredRestaurants.filter(r => r.id !== restaurantId && r.username !== restaurantId);
-    const cleaned = cleanLegacyAccounts(updated);
+    const cleaned = sanitizeAccountsForStorage(updated);
     setRegisteredRestaurants(cleaned);
     localStorage.setItem('registered_restaurants', JSON.stringify(cleaned));
 
     if (currentRestaurant.id === restaurantId || currentRestaurant.username === restaurantId) {
-      const nextCurrent = cleaned[0] || DEFAULT_EMPTY_RESTAURANT;
+      const nextCurrent = sanitizeAccountForClient(cleaned[0] || DEFAULT_EMPTY_RESTAURANT);
       setCurrentRestaurantState(nextCurrent);
       localStorage.setItem('current_restaurant', JSON.stringify(nextCurrent));
       localStorage.setItem('current_restaurant_id', nextCurrent.id);
@@ -1640,7 +1870,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       });
       const data = await res.json();
       if (data && Array.isArray(data.accounts)) {
-        const cleanedServer = cleanLegacyAccounts(data.accounts);
+        const cleanedServer = sanitizeAccountsForStorage(data.accounts);
         setRegisteredRestaurants(cleanedServer);
         localStorage.setItem('registered_restaurants', JSON.stringify(cleanedServer));
       }
@@ -1705,49 +1935,26 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       const resData = await response.json();
 
       if (response.ok && resData.success && resData.account) {
-        const updatedList = registeredRestaurants.map(r => (r.id === resData.account.id ? resData.account : r));
+        const safeAcc = sanitizeAccountForClient(resData.account);
+        const updatedList = sanitizeAccountsForStorage(
+          registeredRestaurants.map(r => (r.id === safeAcc.id ? safeAcc : r))
+        );
         setRegisteredRestaurants(updatedList);
         localStorage.setItem('registered_restaurants', JSON.stringify(updatedList));
-        return { success: true, restaurant: resData.account };
+        return { success: true, restaurant: safeAcc };
       }
+      return { success: false, error: resData?.error || 'Aucun établissement trouvé avec ces informations.' };
     } catch (e) {
-      console.warn('Server offline, trying local reset', e);
+      console.warn('Server offline, password reset unavailable', e);
+      return { success: false, error: 'Serveur temporairement inaccessible pour réinitialiser le mot de passe.' };
     }
-
-    const matched = registeredRestaurants.find(r => {
-      const rName = (r.restaurantName || '').toLowerCase();
-      const uName = (r.username || '').toLowerCase();
-      const email = (r.email || '').toLowerCase();
-      const rPhoneDigits = (r.phone || '').replace(/\D/g, '');
-      const phoneMatch = cleanDigits.length >= 6 && rPhoneDigits.includes(cleanDigits);
-      return rName === cleanInput || uName === cleanInput || email === cleanInput || phoneMatch;
-    });
-
-    if (!matched) {
-      return {
-        success: false,
-        error: 'Aucun établissement trouvé avec ces informations.'
-      };
-    }
-
-    const updatedAccount: RestaurantAccount = { ...matched, passwordPin: cleanPin };
-    const updatedList = registeredRestaurants.map(r => (r.id === matched.id ? updatedAccount : r));
-    setRegisteredRestaurants(updatedList);
-    localStorage.setItem('registered_restaurants', JSON.stringify(updatedList));
-    saveEstablishmentToCloud(updatedAccount).catch(e => console.warn('Cloud update error:', e));
-
-    if (currentRestaurant.id === matched.id) {
-      setCurrentRestaurantState(updatedAccount);
-    }
-
-    return { success: true, restaurant: updatedAccount };
   };
 
   const updateRestaurantInfo = (info: Partial<RestaurantAccount>) => {
     setCurrentRestaurantState(prev => {
-      const updated = { ...prev, ...info };
+      const updated = sanitizeAccountForClient({ ...prev, ...info });
       setRegisteredRestaurants(list => {
-        const updatedList = list.map(r => (r.id === updated.id ? updated : r));
+        const updatedList = sanitizeAccountsForStorage(list.map(r => (r.id === updated.id ? updated : r)));
         localStorage.setItem('registered_restaurants', JSON.stringify(updatedList));
         return updatedList;
       });
@@ -1765,6 +1972,12 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const logoutRestaurant = () => {
+    fetch('/api/accounts/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+    hasHydratedOrdersRef.current = false;
+    seenOrderIdsRef.current = new Set();
+    ordersRevisionRef.current = 0;
+    setOrders([]);
+    ordersRef.current = [];
     setIsAuthenticated(false);
     setCurrentUser(null);
   };
@@ -1780,6 +1993,12 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const logout = () => {
+    fetch('/api/accounts/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+    hasHydratedOrdersRef.current = false;
+    seenOrderIdsRef.current = new Set();
+    ordersRevisionRef.current = 0;
+    setOrders([]);
+    ordersRef.current = [];
     setIsAuthenticated(false);
     setCurrentUser(null);
   };
@@ -1846,10 +2065,10 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setFinancialSummary(zeroSummary);
     clearDraftOrder();
 
-    persistCurrentRestaurantData([], cleanTables, inventory, stockMovements, menuItems);
+    persistCurrentRestaurantData([], cleanTables, inventory, stockMovements, menuItems, true);
   };
 
-  // Create Order
+  // Create Order (atomic server transaction so concurrent QR orders are never overwritten)
   const createNewOrder = (orderData: {
     customerName: string;
     tableNumber: number;
@@ -1861,10 +2080,11 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     const discountAmount = (subtotal * orderData.discount) / 100;
     const total = Math.max(0, subtotal - discountAmount);
 
-    const nextOrderNum = orders.length > 0 ? Math.max(...orders.map(o => o.orderNumber)) + 1 : 101;
+    const nextOrderNum = ordersRef.current.length > 0 ? Math.max(...ordersRef.current.map(o => o.orderNumber)) + 1 : 101;
+    const nowIso = new Date().toISOString();
 
     const newOrder: Order = {
-      id: `ord-${Date.now()}`,
+      id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       orderNumber: nextOrderNum,
       customerName: (orderData.customerName && orderData.customerName.trim()) || `Client Table ${orderData.tableNumber}`,
       tableNumber: orderData.tableNumber || 1,
@@ -1876,139 +2096,162 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       paymentStatus: 'unpaid',
       notes: orderData.notes || '',
       createdBy: currentUser ? currentUser.name : 'Serveur',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      createdAt: nowIso,
+      updatedAt: nowIso
     };
 
-    const newOrdersList = [newOrder, ...orders];
-    setOrders(newOrdersList);
+    // Mark as seen so creating an order from THIS terminal doesn't trigger a redundant self-chime
+    seenOrderIdsRef.current.add(newOrder.id);
 
-    // Occupy table
-    let newTablesList = tables;
+    const newOrdersList = dedupeOrdersById([newOrder, ...ordersRef.current]);
+    ordersRef.current = newOrdersList;
+    setOrders(newOrdersList);
+    setFinancialSummary(computeFinancialSummaryFromOrders(newOrdersList));
+
     if (orderData.tableNumber > 0) {
-      newTablesList = tables.map(t => {
-        if (t.number === orderData.tableNumber) {
-          return { ...t, status: 'occupied' as const, currentOrderId: newOrder.id };
-        }
-        return t;
-      });
+      const newTablesList = tablesRef.current.map(t =>
+        t.number === orderData.tableNumber ? { ...t, status: 'occupied' as const, currentOrderId: newOrder.id } : t
+      );
+      tablesRef.current = newTablesList;
       setTables(newTablesList);
     }
 
-    persistCurrentRestaurantData(newOrdersList, newTablesList, inventory, stockMovements, menuItems);
-
-    // Instant multi-device push notification
-    if (currentRestaurant.username) {
-      const username = currentRestaurant.username.toLowerCase();
-      fetch(`/api/restaurants/${username}/orders?t=${Date.now()}`, {
+    const username = currentUsernameRef.current;
+    if (username) {
+      fetch(`/api/restaurants/${encodeURIComponent(username)}/orders/create`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orders: newOrdersList, tables: newTablesList })
-      }).catch(() => {});
+        body: JSON.stringify({ order: newOrder })
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then(json => {
+          if (json?.ordersRevision && Number(json.ordersRevision) > ordersRevisionRef.current) {
+            ordersRevisionRef.current = Number(json.ordersRevision);
+          }
+          if (json?.order?.id) {
+            seenOrderIdsRef.current.add(json.order.id);
+          }
+        })
+        .catch(() => {});
     }
 
     return newOrder;
   };
 
-  // Update order status
+  // Update order status (atomic single-order server transaction)
   const updateOrderStatus = (orderId: string, status: OrderStatus) => {
-    const updatedOrders = orders.map(o => {
-      if (o.id === orderId) {
-        return { ...o, status, updatedAt: new Date().toISOString() };
-      }
-      return o;
-    });
+    const nowIso = new Date().toISOString();
+    const updatedOrders = ordersRef.current.map(o => (o.id === orderId ? { ...o, status, updatedAt: nowIso } : o));
+    ordersRef.current = updatedOrders;
     setOrders(updatedOrders);
-    persistCurrentRestaurantData(updatedOrders, tables, inventory, stockMovements, menuItems);
 
-    if (currentRestaurant.username) {
-      const username = currentRestaurant.username.toLowerCase();
-      fetch(`/api/restaurants/${username}/orders?t=${Date.now()}`, {
-        method: 'POST',
+    const username = currentUsernameRef.current;
+    if (username) {
+      fetch(`/api/restaurants/${encodeURIComponent(username)}/orders/${encodeURIComponent(orderId)}/status`, {
+        method: 'PATCH',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orders: updatedOrders, tables })
-      }).catch(() => {});
+        body: JSON.stringify({ status })
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then(json => {
+          if (json?.ordersRevision && Number(json.ordersRevision) > ordersRevisionRef.current) {
+            ordersRevisionRef.current = Number(json.ordersRevision);
+          }
+        })
+        .catch(() => {});
     }
   };
 
-  // Process payment
-  const processPayment = (orderId: string, paymentMethod: PaymentMethod, amountPaid: number) => {
+  // Process payment (atomic single-order server transaction)
+  const processPayment = (orderId: string, paymentMethod: PaymentMethod, _amountPaid: number) => {
     let paidOrder: Order | null = null;
+    const nowIso = new Date().toISOString();
 
-    const updatedOrders = orders.map(o => {
+    const updatedOrders = ordersRef.current.map(o => {
       if (o.id === orderId) {
         paidOrder = {
           ...o,
           paymentStatus: 'paid',
           paymentMethod,
           status: o.status === 'new' || o.status === 'preparing' ? 'served' : o.status,
-          updatedAt: new Date().toISOString()
+          updatedAt: nowIso
         };
         return paidOrder;
       }
       return o;
     });
 
+    ordersRef.current = updatedOrders;
     setOrders(updatedOrders);
+    setFinancialSummary(computeFinancialSummaryFromOrders(updatedOrders));
 
-    let updatedTables = tables;
     if (paidOrder) {
-      const order = paidOrder as Order;
-      // Free up table
-      updatedTables = tables.map(t => {
-        if (t.currentOrderId === orderId) {
-          return { ...t, status: 'available' as const, currentOrderId: undefined };
-        }
-        return t;
-      });
+      const updatedTables = tablesRef.current.map(t =>
+        t.currentOrderId === orderId ? { ...t, status: 'available' as const, currentOrderId: undefined } : t
+      );
+      tablesRef.current = updatedTables;
       setTables(updatedTables);
-      setReceiptOrder(order);
+      setReceiptOrder(paidOrder as Order);
     }
 
-    persistCurrentRestaurantData(updatedOrders, updatedTables, inventory, stockMovements, menuItems);
-
-    if (currentRestaurant.username) {
-      const username = currentRestaurant.username.toLowerCase();
-      fetch(`/api/restaurants/${username}/orders?t=${Date.now()}`, {
+    const username = currentUsernameRef.current;
+    if (username) {
+      fetch(`/api/restaurants/${encodeURIComponent(username)}/orders/${encodeURIComponent(orderId)}/pay`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orders: updatedOrders, tables: updatedTables })
-      }).catch(() => {});
+        body: JSON.stringify({ paymentMethod })
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then(json => {
+          if (json?.ordersRevision && Number(json.ordersRevision) > ordersRevisionRef.current) {
+            ordersRevisionRef.current = Number(json.ordersRevision);
+          }
+        })
+        .catch(() => {});
     }
   };
 
-  // Cancel order
+  // Cancel order (atomic single-order server transaction)
   const cancelOrder = (orderId: string, reason?: string) => {
-    const updatedOrders = orders.map(o => {
-      if (o.id === orderId) {
-        return {
-          ...o,
-          status: 'cancelled' as OrderStatus,
-          notes: reason ? `${o.notes ? o.notes + ' | ' : ''}Annulé: ${reason}` : o.notes,
-          updatedAt: new Date().toISOString()
-        };
-      }
-      return o;
-    });
+    const nowIso = new Date().toISOString();
+    const updatedOrders = ordersRef.current.map(o =>
+      o.id === orderId
+        ? {
+            ...o,
+            status: 'cancelled' as OrderStatus,
+            notes: reason ? `${o.notes ? o.notes + ' | ' : ''}Annulé: ${reason}` : o.notes,
+            updatedAt: nowIso
+          }
+        : o
+    );
+    ordersRef.current = updatedOrders;
     setOrders(updatedOrders);
+    setFinancialSummary(computeFinancialSummaryFromOrders(updatedOrders));
 
-    const updatedTables = tables.map(t => {
-      if (t.currentOrderId === orderId) {
-        return { ...t, status: 'available' as const, currentOrderId: undefined };
-      }
-      return t;
-    });
+    const updatedTables = tablesRef.current.map(t =>
+      t.currentOrderId === orderId ? { ...t, status: 'available' as const, currentOrderId: undefined } : t
+    );
+    tablesRef.current = updatedTables;
     setTables(updatedTables);
 
-    persistCurrentRestaurantData(updatedOrders, updatedTables, inventory, stockMovements, menuItems);
-
-    if (currentRestaurant.username) {
-      const username = currentRestaurant.username.toLowerCase();
-      fetch(`/api/restaurants/${username}/orders?t=${Date.now()}`, {
+    const username = currentUsernameRef.current;
+    if (username) {
+      fetch(`/api/restaurants/${encodeURIComponent(username)}/orders/${encodeURIComponent(orderId)}/cancel`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orders: updatedOrders, tables: updatedTables })
-      }).catch(() => {});
+        body: JSON.stringify({ reason: reason || '' })
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then(json => {
+          if (json?.ordersRevision && Number(json.ordersRevision) > ordersRevisionRef.current) {
+            ordersRevisionRef.current = Number(json.ordersRevision);
+          }
+        })
+        .catch(() => {});
     }
   };
 
@@ -2167,6 +2410,7 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         currentRestaurant,
         registeredRestaurants,
         loginRestaurant,
+        loginRestaurantByAdmin,
         registerRestaurant,
         approveRestaurantAccount,
         rejectRestaurantAccount,
@@ -2180,6 +2424,12 @@ export const RestaurantProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         logoutRestaurant,
         currentUser,
         isAuthenticated,
+        isAuthLoading,
+        realtimeStatus,
+        soundEnabled,
+        toggleSound,
+        newOrderNotification,
+        dismissOrderNotification,
         staffUsers,
         adminEmail,
         updateAdminEmail,

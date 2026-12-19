@@ -383,6 +383,22 @@ export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
     setPickedCustomNote('');
   };
 
+  const pendingOrderKeyRef = React.useRef<string | null>(null);
+  const cartSignature = useMemo(
+    () =>
+      JSON.stringify({
+        t: selectedTableNumber,
+        n: customerName.trim(),
+        m: orderNotes.trim(),
+        i: cart.map(e => [e.menuItemId, e.quantity, e.selectedOption || '', e.customNotes || ''])
+      }),
+    [selectedTableNumber, customerName, orderNotes, cart]
+  );
+
+  useEffect(() => {
+    pendingOrderKeyRef.current = null;
+  }, [cartSignature]);
+
   const handleSubmitOrder = async () => {
     if (!restaurant || cart.length === 0 || isSubmitting) return;
 
@@ -390,6 +406,13 @@ export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
       setSubmitError('Veuillez sélectionner votre numéro de table avant d’envoyer la commande.');
       setIsTablePickerOpen(true);
       return;
+    }
+
+    if (!pendingOrderKeyRef.current) {
+      pendingOrderKeyRef.current =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `qr-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     }
 
     setIsSubmitting(true);
@@ -402,6 +425,7 @@ export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            clientOrderKey: pendingOrderKeyRef.current,
             tableNumber: selectedTableNumber,
             customerName: customerName.trim(),
             notes: orderNotes.trim(),
@@ -423,12 +447,14 @@ export const PublicMenuPage: React.FC<PublicMenuPageProps> = ({
       }
 
       const verifiedOrder: ConfirmedOrder = data.order;
+      pendingOrderKeyRef.current = null;
       setCart([]);
       setOrderNotes('');
       setIsCartOpen(false);
       setConfirmedOrder(verifiedOrder);
 
       setRecentOrders(prev => {
+        if (prev.some(o => o.id === verifiedOrder.id)) return prev;
         const next = [verifiedOrder, ...prev].slice(0, 5);
         try {
           sessionStorage.setItem(`qr_recent_orders_${restaurant.username}`, JSON.stringify(next));

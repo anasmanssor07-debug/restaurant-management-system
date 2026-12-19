@@ -18,8 +18,31 @@ import { MenuManagementModal } from './components/Menu/MenuManagementModal';
 import { MenuQRCodeModal } from './components/Menu/MenuQRCodeModal';
 import { PublicMenuPage } from './components/PublicMenu/PublicMenuPage';
 
+import { Bell, X } from 'lucide-react';
+
 const AppContent: React.FC = () => {
-  const { isAuthenticated, activeTab, effectiveDeviceMode, uiDensity, pinProtectionModal, closePinModal } = useRestaurant();
+  const {
+    isAuthenticated,
+    isAuthLoading,
+    activeTab,
+    effectiveDeviceMode,
+    uiDensity,
+    pinProtectionModal,
+    closePinModal,
+    newOrderNotification,
+    dismissOrderNotification,
+    requestTabAccess,
+    currentRestaurant
+  } = useRestaurant();
+
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen w-full bg-slate-100 dark:bg-zinc-950 flex flex-col items-center justify-center gap-3 text-slate-700 dark:text-zinc-300">
+        <div className="w-10 h-10 rounded-full border-4 border-amber-500/30 border-t-amber-500 animate-spin" />
+        <p className="text-xs font-bold uppercase tracking-wider">Restauration de votre session...</p>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return (
@@ -59,6 +82,59 @@ const AppContent: React.FC = () => {
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-100 text-slate-800 dark:bg-zinc-950 dark:text-zinc-200 flex flex-col font-sans selection:bg-amber-400 selection:text-zinc-950">
       <Header />
+
+      {newOrderNotification && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 right-3 sm:right-6 z-50 w-[calc(100vw-1.5rem)] max-w-sm bg-emerald-600 text-white border border-emerald-400/50 rounded-2xl shadow-2xl p-3.5 flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-200"
+        >
+          <div className="p-2 rounded-xl bg-white/20 shrink-0">
+            <Bell className="w-5 h-5" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-black uppercase tracking-wider">
+              Nouvelle commande #{newOrderNotification.orderNumber}
+            </p>
+            <p className="text-xs font-semibold text-emerald-50 truncate mt-0.5">
+              Table {newOrderNotification.tableNumber} · {newOrderNotification.customerName}
+            </p>
+            <div className="flex items-center gap-2 mt-2">
+              <span className="text-xs font-black bg-white/20 px-2 py-0.5 rounded-lg">
+                {newOrderNotification.total.toFixed(2)} {currentRestaurant.currency || 'DH'}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  requestTabAccess('kds');
+                  dismissOrderNotification();
+                }}
+                className="text-[11px] font-black uppercase tracking-wider bg-white text-emerald-800 hover:bg-emerald-50 px-2.5 py-0.5 rounded-lg transition-colors"
+              >
+                Voir Cuisine
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  requestTabAccess('orders');
+                  dismissOrderNotification();
+                }}
+                className="text-[11px] font-bold text-white/90 hover:text-white underline"
+              >
+                Orders
+              </button>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={dismissOrderNotification}
+            aria-label="Fermer la notification"
+            className="p-1 rounded-lg hover:bg-white/20 transition-colors shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       <main className={getMainContainerClass()}>
         {activeTab === 'overview' && <DashboardOverview />}

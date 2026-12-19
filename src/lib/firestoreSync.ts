@@ -328,32 +328,57 @@ export async function clearAllEstablishmentsInCloud(): Promise<void> {
 // Real-time listener for active restaurant operational data and statistics
 export function subscribeToRestaurantData(
   username: string,
-  onUpdate: (data: any) => void
+  onUpdate: (data: any) => void,
+  options?: {
+    onStatus?: (status: 'live' | 'reconnecting' | 'offline') => void;
+    onError?: (err: any) => void;
+  }
 ): () => void {
   if (!username) return () => {};
   const cleanUsername = username.toLowerCase().trim();
   const docRef = doc(db, RESTAURANT_DATA_COLLECTION, cleanUsername);
 
+  options?.onStatus?.('reconnecting');
+
   try {
     const unsubscribe = onSnapshot(
       docRef,
+      { includeMetadataChanges: false },
       snapshot => {
+        options?.onStatus?.('live');
         if (snapshot.exists()) {
           onUpdate(snapshot.data());
         }
       },
       err => {
         console.warn('Firestore restaurant data sync error:', err);
+        options?.onStatus?.('reconnecting');
+        options?.onError?.(err);
       }
     );
     return unsubscribe;
   } catch (e) {
     console.warn('Error subscribing to restaurant data:', e);
+    options?.onStatus?.('offline');
+    options?.onError?.(e);
     return () => {};
   }
 }
 
-// Push restaurant business data (orders, stock, tables, statistics) to Firestore
+// Direct one-shot fetch of restaurant operational data (used on reconnect/resync)
+export async function fetchRestaurantDataFromCloud(username: string): Promise<any | null> {
+  if (!username) return null;
+  try {
+    const cleanUsername = username.toLowerCase().trim();
+    const snap = await getDoc(doc(db, RESTAURANT_DATA_COLLECTION, cleanUsername));
+    return snap.exists() ? snap.data() : null;
+  } catch (e) {
+    console.warn('Firestore restaurant data fetch note:', e);
+    return null;
+  }
+}
+
+// Push non-order restaurant business data (menu, stock, tables) to Firestore with merge
 export async function pushRestaurantDataToCloud(username: string, dataPayload: any): Promise<void> {
   if (!username) return;
   try {
@@ -363,12 +388,11 @@ export async function pushRestaurantDataToCloud(username: string, dataPayload: a
     const cleanPayload = sanitizeForFirestore({
       ...dataPayload,
       username: cleanUsername,
-      lastUpdated: new Date().toISOString()
+      lastUpdated: dataPayload?.updatedAt || new Date().toISOString()
     });
 
     await setDoc(docRef, cleanPayload, { merge: true });
   } catch (err: any) {
-    // Gracefully catch quota limits without unhandled promise rejections
     if (err?.code !== 'resource-exhausted') {
       console.warn('Firestore cloud push note:', err?.message || err);
     }
